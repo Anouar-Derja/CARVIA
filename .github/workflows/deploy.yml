@@ -27,11 +27,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: rentacar-frontend/package-lock.json
+          cache-dependency-path: '**/package-lock.json'
 
       - name: Install dependencies
         working-directory: rentacar-frontend
-        run: npm ci
+        run: npm install
 
       - name: Build React application
         working-directory: rentacar-frontend
