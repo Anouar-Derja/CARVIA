@@ -1,0 +1,258 @@
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Fluid Hover Elevate Transitions */
+.sixt-premium-card {
+  background-color: #111111;
+  border: 1px solid #222222;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sixt-premium-card:hover {
+  transform: translateY(-6px);
+  border-color: #FF5A00 !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+}
+
+.sixt-premium-card:hover button {
+  box-shadow: 0 0 15px rgba(255, 90, 0, 0.4);
+}
+body, html, #root {
+  background-color: #000000 !important;
+  margin: 0;
+  padding: 0;
+}
+/* Disable browser autofill background override */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px #121215 inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+/* Force native select dropdown options to dark theme */
+select option {
+  background-color: #18181c !important;
+  color: #ffffff !important;
+  padding: 10px;
+}
+
+/* Force native date input picker to dark color scheme */
+input[type="date"] {
+  color-scheme: dark;
+  background-color: #18181c;
+  color: #ffffff;
+}
+
+/* Custom scrollbar for dark dropdowns */
+select::-webkit-scrollbar {
+  width: 8px;
+}
+select::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+.react-datepicker-wrapper {
+ width: 100% !important;
+  display: block !important;
+}
+.swal2-container {
+  z-index: 99999 !important;
+}
+.carvia-datepicker {
+ width: 100% !important;
+  min-height: 45px !important; /* Matches customSelectTrigger */
+  background: #0E0E11 !important;
+  border: 1px solid #2A2A2F !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  color: #FFF !important;
+  font-size: 13px !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.carvia-datepicker:focus {
+  border-color: #FF6A00 !important;
+  box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.15) !important;
+}
+
+/* Ensure portal layer stays above modals (SweetAlert2 / Custom Overlays) */
+.carvia-popper {
+  z-index: 10000 !important;
+}
+
+/* Calendar Container */
+.carvia-calendar {
+  font-family: Inter, system-ui, -apple-system, sans-serif !important;
+  background-color: #111114 !important;
+  border: 1px solid #FF6A00 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 106, 0, 0.1) !important;
+  overflow: hidden;
+  padding: 8px;
+}
+
+/* Header & Current Month */
+.carvia-calendar .react-datepicker__header {
+  background-color: #17171B !important;
+  border-bottom: 1px solid #2A2A2F !important;
+  border-top-left-radius: 16px !important;
+  border-top-right-radius: 16px !important;
+  padding-top: 12px !important;
+}
+
+.carvia-calendar .react-datepicker__current-month {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  margin-bottom: 8px !important;
+}
+
+/* Day Names & Grid Cells */
+.carvia-calendar .react-datepicker__day-name {
+  color: #71717A !important;
+  font-weight: 700 !important;
+  width: 36px !important;
+  line-height: 36px !important;
+  margin: 2px !important;
+}
+
+.carvia-calendar .react-datepicker__day {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  width: 36px !important;
+  line-height: 36px !important;
+  margin: 2px !important;
+  border-radius: 10px !important;
+  transition: all 0.2s ease !important;
+}
+
+.carvia-calendar .react-datepicker__day:hover {
+  background-color: rgba(255, 106, 0, 0.2) !important;
+  color: #FF6A00 !important;
+}
+
+.carvia-calendar .react-datepicker__day--selected,
+.carvia-calendar .react-datepicker__day--keyboard-selected {
+  background-color: #FF6A00 !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 12px rgba(255, 106, 0, 0.6) !important;
+}
+
+.carvia-calendar .react-datepicker__day--outside-month {
+  color: #3F3F46 !important;
+}
+
+/* Navigation Arrows & Callouts */
+.carvia-calendar .react-datepicker__navigation-icon::before {
+  border-color: #FF6A00 !important;
+  border-width: 2px 2px 0 0 !important;
+}
+
+.carvia-calendar .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+  border-color: #FFFFFF !important;
+}
+
+.carvia-calendar .react-datepicker__triangle {
+  display: none !important;
+}
+/* Shared Background Image Definition */
+:root {
+  --auth-bg-image: linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.6)), 
+                    url("https://images.unsplash.com/photo-1489657780376-e0d8630c4bd3?auto=format&fit=crop&w=1200&q=80");
+}
+
+/* Base Outer Wrapper */
+.auth-portal-wrapper {
+  width: 100%;
+  min-height: 100dvh;
+  background-color: #050505;
+}
+
+/* Desktop View (> 850px) */
+@media (min-width: 851px) {
+  .login-view-shell {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  .login-form-panel {
+    flex: 0 0 520px !important;
+    width: 520px !important;
+    max-width: 520px !important;
+    background-color: #000000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center;
+    padding: 48px 40px;
+    box-sizing: border-box !important;
+    z-index: 2;
+  }
+
+  .auth-image-panel {
+    display: block !important;
+    flex: 1 !important;
+    min-height: 100vh;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+}
+
+/* Mobile & Tablet View (<= 850px) */
+@media (max-width: 850px) {
+  .auth-portal-wrapper {
+    background-image: var(--auth-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+
+  .login-view-shell {
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .login-form-panel {
+    width: 100% !important;
+    max-width: 440px !important;
+    min-height: auto !important;
+    background: rgba(10, 10, 10, 0.88) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 32px 24px 24px 24px !important;
+  }
+
+  /* Hide the side image container since background is on the parent wrapper */
+  .auth-image-panel {
+    display: none !important;
+  }
+}
