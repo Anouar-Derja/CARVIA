@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\PrRentaVehicle System\\RentAcar.Domain\\RentAcar.Domain.csproj",
-      "projectName": "RentAcar.Domain",
-      "projectPath": "D:\\PrRentaVehicle System\\RentAcar.Domain\\RentAcar.Domain.csproj",
+      "projectUniqueName": "D:\\PrRentalVehicle System\\RentACar.Domain\\RentACar.Domain.csproj",
+      "projectName": "RentACar.Domain",
+      "projectPath": "D:\\PrRentalVehicle System\\RentACar.Domain\\RentACar.Domain.csproj",
       "packagesPath": "C:\\Users\\SETUP GAME\\.nuget\\packages\\",
-      "outputPath": "D:\\PrRentaVehicle System\\RentAcar.Domain\\obj\\",
+      "outputPath": "D:\\PrRentalVehicle System\\RentACar.Domain\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

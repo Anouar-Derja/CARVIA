@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RentACar.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+34229c6d291cc1a70e428dbda582a54aea6e2bd6")]
 [assembly: System.Reflection.AssemblyProductAttribute("RentACar.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RentACar.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

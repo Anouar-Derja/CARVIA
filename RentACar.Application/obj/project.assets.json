@@ -33,11 +33,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\PrRentaVehicle System\\RentACar.Application\\RentACar.Application.csproj",
+      "projectUniqueName": "D:\\PrRentalVehicle System\\RentACar.Application\\RentACar.Application.csproj",
       "projectName": "RentACar.Application",
-      "projectPath": "D:\\PrRentaVehicle System\\RentACar.Application\\RentACar.Application.csproj",
+      "projectPath": "D:\\PrRentalVehicle System\\RentACar.Application\\RentACar.Application.csproj",
       "packagesPath": "C:\\Users\\SETUP GAME\\.nuget\\packages\\",
-      "outputPath": "D:\\PrRentaVehicle System\\RentACar.Application\\obj\\",
+      "outputPath": "D:\\PrRentalVehicle System\\RentACar.Application\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -59,8 +59,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "D:\\PrRentaVehicle System\\RentACar.Domain\\RentACar.Domain.csproj": {
-              "projectPath": "D:\\PrRentaVehicle System\\RentACar.Domain\\RentACar.Domain.csproj"
+            "D:\\PrRentalVehicle System\\RentACar.Domain\\RentACar.Domain.csproj": {
+              "projectPath": "D:\\PrRentalVehicle System\\RentACar.Domain\\RentACar.Domain.csproj"
             }
           }
         }
