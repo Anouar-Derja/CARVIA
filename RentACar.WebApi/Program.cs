@@ -20,7 +20,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp", policy =>
     {
-        policy.WithOrigins("http://localhost:5173") // Your exact Vite frontend URL
+        policy.WithOrigins("http://localhost:5173","https://localhost:5173/CARVIA/") // Your exact Vite frontend URL
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
