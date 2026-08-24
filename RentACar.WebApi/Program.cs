@@ -24,7 +24,12 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
+        
     });
+    options.AddPolicy("AllowGitHubPages",
+        policy => policy.WithOrigins("http://anouarderja.com", "https://anouarderja.com")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod());
 });
 
 // Get the connection string from appsettings.json
@@ -153,7 +158,7 @@ app.UseRouting();
 
 // 👇 MUST be placed right here: after routing, but BEFORE authentication!
 app.UseCors("AllowReactApp"); 
-
+app.UseCors("AllowGitHubPages");
 app.UseAuthentication();
 app.UseAuthorization();
 

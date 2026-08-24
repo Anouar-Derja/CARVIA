@@ -10,6 +10,7 @@ import {
   updateBookingStatus,
   updateBooking
 } from "../../services/bookingService";
+
 export const normalizeBooking = (b) => ({
   id: Number(b.id ?? b.Id ?? 0),
   status: normalizeStatus(b.status ?? b.Status),
@@ -108,7 +109,7 @@ function CustomDarkDropdown({ value, onChange, options, minWidth = '150px', show
   const selectedLabel = options.find(o => o.value === value)?.label || value;
 
   return (
-    <div ref={dropdownRef} style={{ position: 'relative', minWidth, width: 'fit-content' }}>
+    <div ref={dropdownRef} className="custom-dropdown-container" style={{ position: 'relative', minWidth, width: 'fit-content' }}>
       <button 
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -357,7 +358,8 @@ export default function BookingsTab({
   const [loadingId, setLoadingId] = useState(null);
 
   const itemsPerPage = 6;
-const statusUpdateHandler = onStatusChange || onUpdateBookingStatus;
+  const statusUpdateHandler = onStatusChange || onUpdateBookingStatus;
+
   useEffect(() => {
     setBookingsList(rawBookingsList.map(normalizeBooking));
   }, [rawBookingsList]);
@@ -437,63 +439,59 @@ const statusUpdateHandler = onStatusChange || onUpdateBookingStatus;
     }
   };
 
- const handleEditSave = async (updatedNormalizedBooking) => {
-  setLoadingId(updatedNormalizedBooking.id);
+  const handleEditSave = async (updatedNormalizedBooking) => {
+    setLoadingId(updatedNormalizedBooking.id);
 
-  try {
-    const backendPayload = {
-      Id: updatedNormalizedBooking.id,
-      Status: updatedNormalizedBooking.status,
-      StartDate: updatedNormalizedBooking.startDate,
-      EndDate: updatedNormalizedBooking.endDate,
-      TotalCost: updatedNormalizedBooking.totalCost,
-      PickupLocation: updatedNormalizedBooking.pickupLocation,
-      ReturnLocation: updatedNormalizedBooking.returnLocation,
-      VehicleId: updatedNormalizedBooking.vehicleId,
-      CustomerId: updatedNormalizedBooking.customerId
-    };
+    try {
+      const backendPayload = {
+        Id: updatedNormalizedBooking.id,
+        Status: updatedNormalizedBooking.status,
+        StartDate: updatedNormalizedBooking.startDate,
+        EndDate: updatedNormalizedBooking.endDate,
+        TotalCost: updatedNormalizedBooking.totalCost,
+        PickupLocation: updatedNormalizedBooking.pickupLocation,
+        ReturnLocation: updatedNormalizedBooking.returnLocation,
+        VehicleId: updatedNormalizedBooking.vehicleId,
+        CustomerId: updatedNormalizedBooking.customerId
+      };
 
-    // Call your ASP.NET Core PUT /bookings/{id}
-    const response = await updateBooking(
-      updatedNormalizedBooking.id,
-      backendPayload
-    );
+      const response = await updateBooking(
+        updatedNormalizedBooking.id,
+        backendPayload
+      );
 
-    console.log("Booking updated:", response);
+      const savedBooking = normalizeBooking(response.booking);
 
-    
-const savedBooking = normalizeBooking(response.booking);
+      setBookingsList(prev =>
+        prev.map(b =>
+          b.id === savedBooking.id
+            ? savedBooking
+            : b
+        )
+      );
 
-setBookingsList(prev =>
-  prev.map(b =>
-    b.id === savedBooking.id
-      ? savedBooking
-      : b
-  )
-);
+      setEditingBooking(null);
 
-    setEditingBooking(null);
+      showToast(
+        'Saved Successfully',
+        `Booking BK-${String(updatedNormalizedBooking.id).padStart(4, '0')} updated.`,
+        'success'
+      );
 
-    showToast(
-      'Saved Successfully',
-      `Booking BK-${String(updatedNormalizedBooking.id).padStart(4, '0')} updated.`,
-      'success'
-    );
+    } catch (err) {
+      console.error('Save Error:', err);
+      console.error('Response:', err.response?.data);
 
-  } catch (err) {
-    console.error('Save Error:', err);
-    console.error('Response:', err.response?.data);
+      const errorMessage =
+        err.response?.data?.message ||
+        'Server Error while saving changes.';
 
-    const errorMessage =
-      err.response?.data?.message ||
-      'Server Error while saving changes.';
+      showToast('Error', errorMessage, 'error');
 
-    showToast('Error', errorMessage, 'error');
-
-  } finally {
-    setLoadingId(null);
-  }
-};
+    } finally {
+      setLoadingId(null);
+    }
+  };
 
   const metrics = useMemo(() => {
     let pending = 0, completed = 0, cancelled = 0, totalRev = 0;
@@ -551,9 +549,95 @@ setBookingsList(prev =>
 
   return (
     <div className="admin-bookings-tab" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* Mobile Responsive Style Injector */}
+      <style>{`
+        @media (max-width: 768px) {
+          .admin-bookings-tab {
+            gap: 16px !important;
+          }
+
+          /* Summary Metric Cards 2x2 Grid */
+          .admin-bookings-tab-summary {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 10px !important;
+          }
+
+          .admin-bookings-tab-card-wrapper {
+            padding: 16px !important;
+            border-radius: 16px !important;
+          }
+
+          /* Controls Header Stacking */
+          .admin-bookings-tab-controls {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 12px !important;
+          }
+
+          .custom-dropdown-container {
+            width: 100% !important;
+          }
+
+          /* Mobile Card Layout replacing standard table structure */
+          .responsive-table-container table,
+          .responsive-table-container tbody,
+          .responsive-table-container tr,
+          .responsive-table-container td {
+            display: block !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+          }
+
+          .responsive-table-container thead {
+            display: none !important;
+          }
+
+          .responsive-table-container tr {
+            background: #18181c !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 16px !important;
+            padding: 16px !important;
+            margin-bottom: 12px !important;
+          }
+
+          .responsive-table-container td {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 10px 0 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+            text-align: right !important;
+          }
+
+          .responsive-table-container td:last-child {
+            border-bottom: none !important;
+            padding-bottom: 0 !important;
+          }
+
+          .responsive-table-container td::before {
+            content: attr(data-label);
+            font-size: 11px;
+            font-weight: 800;
+            color: #71717a;
+            text-transform: uppercase;
+            padding-right: 12px;
+            text-align: left;
+          }
+
+          .responsive-table-container td[data-label="CUSTOMER"] > div {
+            justify-content: flex-end !important;
+            width: auto !important;
+          }
+
+          .responsive-table-container td[data-label="ACTIONS"] {
+            justify-content: space-between !important;
+            margin-top: 4px;
+          }
+        }
+      `}</style>
 
       {/* SUMMARY HEADER */}
-      <div style={summaryContainerStyle}>
+      <div className="admin-bookings-tab-summary" style={summaryContainerStyle}>
         <div style={metricCardStyle}>
           <span style={metricLabelStyle}>Total Bookings</span>
           <span style={metricValueStyle}>{metrics.total}</span>
@@ -573,10 +657,10 @@ setBookingsList(prev =>
       </div>
 
       {/* MAIN TABLE WRAPPER */}
-      <div style={{ background: '#121215', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '20px', padding: '24px' }}>
+      <div className="admin-bookings-tab-card-wrapper" style={{ background: '#121215', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '20px', padding: '24px' }}>
         
         {/* FILTERS */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', marginBottom: '24px' }}>
+        <div className="admin-bookings-tab-controls" style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', marginBottom: '24px' }}>
           <div style={searchWrapperStyle}>
             <Search size={16} color="#71717a" style={{ marginLeft: '14px' }} />
             <input 
@@ -596,7 +680,7 @@ setBookingsList(prev =>
         </div>
 
         {/* TABLE */}
-        <div style={{ overflowX: 'auto' }}>
+        <div className="responsive-table-container" style={{ width: '100%' }}>
           <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0', fontSize: '13px', textAlign: 'left' }}>
             <thead>
               <tr style={{ background: '#18181c', color: '#a1a1aa', fontSize: '11px', fontWeight: '800' }}>
@@ -617,9 +701,9 @@ setBookingsList(prev =>
 
                   return (
                     <tr key={b.id || index} style={{ background: index % 2 === 0 ? '#121215' : '#16161a' }}>
-                      <td style={tdStyle}><strong>BK-{String(b.id).padStart(4, '0')}</strong></td>
+                      <td data-label="REF ID" style={tdStyle}><strong>BK-{String(b.id).padStart(4, '0')}</strong></td>
                       
-                      <td style={tdStyle}>
+                      <td data-label="CUSTOMER" style={tdStyle}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', width: '100%' }}>
                           <span>{b.customer.name}</span>
                           {b.customer && (
@@ -657,7 +741,7 @@ setBookingsList(prev =>
                         </div>
                       </td>
 
-                      <td style={tdStyle}>
+                      <td data-label="VEHICLE" style={tdStyle}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           {!brokenImages[b.id] ? (
                             <img 
@@ -672,12 +756,12 @@ setBookingsList(prev =>
                           <span>{b.vehicle.name}</span>
                         </div>
                       </td>
-                      <td style={tdStyle}>{formatDate(b.startDate)} ({days}d)</td>
-                      <td style={{ ...tdStyle, color: '#22c55e', fontWeight: '800' }}>
+                      <td data-label="DATES" style={tdStyle}>{formatDate(b.startDate)} ({days}d)</td>
+                      <td data-label="TOTAL" style={{ ...tdStyle, color: '#22c55e', fontWeight: '800' }}>
                         ${b.totalCost.toLocaleString()}
                       </td>
-                      <td style={tdStyle}><StatusPill status={b.status} /></td>
-                      <td style={{ ...tdStyle, textAlign: 'right' }}>
+                      <td data-label="STATUS" style={tdStyle}><StatusPill status={b.status} /></td>
+                      <td data-label="ACTIONS" style={{ ...tdStyle, textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center' }}>
                           
                           {/* APPROVE / COMPLETE BUTTON */}
@@ -794,11 +878,11 @@ setBookingsList(prev =>
       {/* BOOKING EDIT MODAL */}
       {editingBooking && (
         <BookingEditModal
-    booking={editingBooking}
-    bookings={bookingsList}
-    onSave={handleEditSave}
-    onClose={() => setEditingBooking(null)}
-  />
+          booking={editingBooking}
+          bookings={bookingsList}
+          onSave={handleEditSave}
+          onClose={() => setEditingBooking(null)}
+        />
       )}
 
       {/* CUSTOMER DETAILS MODAL */}
@@ -817,7 +901,7 @@ setBookingsList(prev =>
 function CustomerDetailsModal({ customer, onClose }) {
   return (
     <div style={modalOverlayStyle}>
-      <div style={{ ...modalContentStyle, width: '400px' }}>
+      <div style={{ ...modalContentStyle, width: '90%', maxWidth: '400px', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(255,85,0,0.1)', border: '1px solid rgba(255,85,0,0.3)', color: '#ff5500' }}>
@@ -844,7 +928,7 @@ function CustomerDetailsModal({ customer, onClose }) {
             <span style={detailLabelStyle}>Email Address</span>
             <div style={detailValueStyle}>
               <Mail size={15} color="#ff5500" />
-              <span>{customer.email || 'N/A'}</span>
+              <span style={{ wordBreak: 'break-all' }}>{customer.email || 'N/A'}</span>
             </div>
           </div>
 
@@ -921,106 +1005,102 @@ function BookingEditModal({ booking, bookings, onSave, onClose }) {
   ];
 
   const handleSubmit = (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!formData.startDate || !formData.endDate) {
-    Swal.fire({
-      title: 'Missing Dates',
-      text: 'Please select both start and end dates.',
-      icon: 'warning',
-      background: '#18181c',
-      color: '#ffffff',
-      confirmButtonColor: '#ff5500'
-    });
+    if (!formData.startDate || !formData.endDate) {
+      Swal.fire({
+        title: 'Missing Dates',
+        text: 'Please select both start and end dates.',
+        icon: 'warning',
+        background: '#18181c',
+        color: '#ffffff',
+        confirmButtonColor: '#ff5500'
+      });
 
-    return;
-  }
-
-  const startDate = new Date(formData.startDate);
-  const endDate = new Date(formData.endDate);
-
-  // End date must be after start date
-  if (endDate <= startDate) {
-    Swal.fire({
-      title: 'Invalid Dates',
-      text: 'The end date must be after the start date.',
-      icon: 'warning',
-      background: '#18181c',
-      color: '#ffffff',
-      confirmButtonColor: '#ff5500'
-    });
-
-    return;
-  }
-
-  // Check if this vehicle is already booked
-  const conflictingBooking = bookings.find((existingBooking) => {
-    // Don't compare the booking against itself
-    if (existingBooking.id === booking.id) {
-      return false;
+      return;
     }
 
-    // Different vehicle = no conflict
-    if (existingBooking.vehicleId !== Number(formData.vehicleId)) {
-      return false;
+    const startDate = new Date(formData.startDate);
+    const endDate = new Date(formData.endDate);
+
+    if (endDate <= startDate) {
+      Swal.fire({
+        title: 'Invalid Dates',
+        text: 'The end date must be after the start date.',
+        icon: 'warning',
+        background: '#18181c',
+        color: '#ffffff',
+        confirmButtonColor: '#ff5500'
+      });
+
+      return;
     }
 
-    // Cancelled bookings don't block the vehicle
-    if (existingBooking.status === 'Cancelled') {
-      return false;
-    }
+    const conflictingBooking = bookings.find((existingBooking) => {
+      if (existingBooking.id === booking.id) {
+        return false;
+      }
 
-    return datesOverlap(
-      formData.startDate,
-      formData.endDate,
-      existingBooking.startDate,
-      existingBooking.endDate
-    );
-  });
+      if (existingBooking.vehicleId !== Number(formData.vehicleId)) {
+        return false;
+      }
 
-  if (conflictingBooking) {
-    Swal.fire({
-      title: 'Vehicle Already Booked',
-      text: `This vehicle is already booked from ${formatDateForInput(
-        conflictingBooking.startDate
-      )} to ${formatDateForInput(
-        conflictingBooking.endDate
-      )}. Please choose different dates or another vehicle.`,
-      icon: 'error',
-      background: '#18181c',
-      color: '#ffffff',
-      confirmButtonColor: '#ff5500'
+      if (existingBooking.status === 'Cancelled') {
+        return false;
+      }
+
+      return datesOverlap(
+        formData.startDate,
+        formData.endDate,
+        existingBooking.startDate,
+        existingBooking.endDate
+      );
     });
 
-    return;
-  }
+    if (conflictingBooking) {
+      Swal.fire({
+        title: 'Vehicle Already Booked',
+        text: `This vehicle is already booked from ${formatDateForInput(
+          conflictingBooking.startDate
+        )} to ${formatDateForInput(
+          conflictingBooking.endDate
+        )}. Please choose different dates or another vehicle.`,
+        icon: 'error',
+        background: '#18181c',
+        color: '#ffffff',
+        confirmButtonColor: '#ff5500'
+      });
 
-  onSave({
-    ...booking,
-    status: formData.status,
-    startDate: new Date(formData.startDate).toISOString(),
-    endDate: new Date(formData.endDate).toISOString(),
-    totalCost: Number(formData.totalCost),
-    pickupLocation: formData.pickupLocation,
-    returnLocation: formData.returnLocation,
-    vehicleId: Number(formData.vehicleId),
-    customerId: Number(formData.customerId)
-  });
-};
+      return;
+    }
+
+    onSave({
+      ...booking,
+      status: formData.status,
+      startDate: new Date(formData.startDate).toISOString(),
+      endDate: new Date(formData.endDate).toISOString(),
+      totalCost: Number(formData.totalCost),
+      pickupLocation: formData.pickupLocation,
+      returnLocation: formData.returnLocation,
+      vehicleId: Number(formData.vehicleId),
+      customerId: Number(formData.customerId)
+    });
+  };
+
   const datesOverlap = (startA, endA, startB, endB) => {
-  if (!startA || !endA || !startB || !endB) return false;
+    if (!startA || !endA || !startB || !endB) return false;
 
-  const start1 = new Date(startA);
-  const end1 = new Date(endA);
-  const start2 = new Date(startB);
-  const end2 = new Date(endB);
+    const start1 = new Date(startA);
+    const end1 = new Date(endA);
+    const start2 = new Date(startB);
+    const end2 = new Date(endB);
 
-  return start1 < end2 && start2 < end1;
-};
+    return start1 < end2 && start2 < end1;
+  };
 
   return (
     <div style={modalOverlayStyle}>
-      <div style={modalContentStyle}>
+      <div style={{ ...modalContentStyle, width: '90%', maxWidth: '420px', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800' }}>
             Update Booking BK-{String(booking.id).padStart(4, '0')}
@@ -1038,6 +1118,7 @@ function BookingEditModal({ booking, bookings, onSave, onClose }) {
               onChange={(val) => setFormData({ ...formData, status: val })} 
               options={statusOptions}
               showIcon={false}
+              minWidth="100%"
             />
           </div>
 
@@ -1128,7 +1209,7 @@ const vehicleImgStyle = { width: '50px', height: '32px', objectFit: 'cover', bor
 const vehiclePlaceholderStyle = { width: '50px', height: '32px', background: '#18181c', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' };
 const actionBtnStyle = { border: '1px solid', padding: '6px 8px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
-const modalOverlayStyle = { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 };
+const modalOverlayStyle = { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, padding: '16px' };
 const modalContentStyle = { background: '#121215', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '24px', width: '420px', color: '#fff' };
 const labelStyle = { display: 'block', fontSize: '11px', fontWeight: '700', color: '#a1a1aa', marginBottom: '6px', textTransform: 'uppercase' };
 const inputStyle = { width: '100%', background: '#18181c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '10px', color: '#fff', fontSize: '13px', outline: 'none', boxSizing: 'border-box' };

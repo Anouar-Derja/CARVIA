@@ -586,7 +586,7 @@ export default function VehiclesSearchSection({ carsList = [], onBookingSuccess 
               
               <h4 className="modal-section-title">Transmission</h4>
               <div className="selection-grid-row">
-                {["All", "Automatic", "Manual"].map(feat => (
+                {["All", "Electric", "Manual"].map(feat => (
                   <button key={feat} className={`modal-select-pill ${activeSelections.transmission === feat ? 'active' : ''}`} onClick={() => setActiveSelections(p=>({...p, transmission: feat}))}>
                     {feat}
                   </button>
@@ -658,10 +658,10 @@ const showroomContainerStyle = {
   padding: '20px clamp(12px, 4vw, 40px) 140px'
 };const topMenuBarStickyStyle = { maxWidth: '1200px', margin: '0 auto 24px auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#111113', padding: '16px 24px', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.03)' };
 const matrixGridCatalogStyle = {
-  maxWidth: '1200px',
+ maxWidth: '1200px',
   margin: '0 auto',
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 350px), 1fr))',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
   gap: '30px'
 };const cardSubcategoryLabelStyle = { fontSize: '12px', color: '#88888b', fontWeight: '600', margin: '4px 0 0 0' };
 const microBadgeItemStyle = { backgroundColor: '#1c1c1e', color: '#d5d5d7', fontSize: '11px', fontWeight: '700', padding: '8px 12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.02)', display: 'inline-flex', alignItems: 'center', gap: '6px' };

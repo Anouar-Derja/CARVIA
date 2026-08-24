@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 
-// 1. Import react-datepicker and its default CSS
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -30,16 +29,12 @@ export default function MaintenanceTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Modal & Form State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [cost, setCost] = useState('');
   const [description, setDescription] = useState('');
-  
-  // 2. Initialize date state as a Date object for react-datepicker
   const [maintenanceDate, setMaintenanceDate] = useState(new Date());
 
-  // Custom Dropdown UI State
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef(null);
@@ -78,7 +73,6 @@ export default function MaintenanceTab() {
     loadData();
   }, []);
 
-  // Close custom dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -89,87 +83,82 @@ export default function MaintenanceTab() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
- const handleCreateLog = async (e) => {
-  e.preventDefault();
+  const handleCreateLog = async (e) => {
+    e.preventDefault();
 
-  if (!selectedVehicle) {
-    swalDark.fire({
-      icon: 'warning',
-      title: 'Vehicle Required',
-      text: 'Please select a target vehicle from the list.'
-    });
-    return;
-  }
-
-  // 1. Get vehicle ID regardless of whether C# returned PascalCase or camelCase
-  const vehicleId = selectedVehicle.id ?? selectedVehicle.Id;
-
-  try {
-    const token = getToken();
-
-    // 2. Show loading modal
-    Swal.fire({
-      title: 'Saving Record...',
-      text: 'Updating database',
-      background: '#18181C',
-      color: '#FFF',
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
-
-    // 3. Match ASP.NET Core DTO property naming exactly
-    const payload = {
-      VehicleId: vehicleId,
-      Description: description,
-      MaintenanceDate: maintenanceDate ? maintenanceDate.toISOString() : new Date().toISOString(),
-      Cost: parseFloat(cost)
-    };
-
-    const response = await fetch(`${MAINTENANCE_API}/${vehicleId}`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      const errData = await response.json().catch(() => ({}));
-      throw new Error(errData.message || `Server returned error status ${response.status}`);
+    if (!selectedVehicle) {
+      swalDark.fire({
+        icon: 'warning',
+        title: 'Vehicle Required',
+        text: 'Please select a target vehicle from the list.'
+      });
+      return;
     }
 
-    // 4. Close active Swal loading dialog before firing success modal
-    Swal.close();
+    const vehicleId = selectedVehicle.id ?? selectedVehicle.Id;
 
-    await swalDark.fire({
-      icon: 'success',
-      title: 'Saved Successfully',
-      text: 'Maintenance record saved successfully.',
-      timer: 1800,
-      showConfirmButton: false
-    });
+    try {
+      const token = getToken();
 
-    // 5. Reset form and refresh table state
-    setIsAddModalOpen(false);
-    setDescription('');
-    setCost('');
-    setSelectedVehicle(null);
-    setSearchQuery('');
-    setMaintenanceDate(new Date());
-    loadData();
+      Swal.fire({
+        title: 'Saving Record...',
+        text: 'Updating database',
+        background: '#18181C',
+        color: '#FFF',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
 
-  } catch (err) {
-    Swal.close(); // Ensure spinner clears on error
-    swalDark.fire({
-      icon: 'error',
-      title: 'Save Failed',
-      text: err.message
-    });
-  }
-};
+      const payload = {
+        VehicleId: vehicleId,
+        Description: description,
+        MaintenanceDate: maintenanceDate ? maintenanceDate.toISOString() : new Date().toISOString(),
+        Cost: parseFloat(cost)
+      };
+
+      const response = await fetch(`${MAINTENANCE_API}/${vehicleId}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.message || `Server returned error status ${response.status}`);
+      }
+
+      Swal.close();
+
+      await swalDark.fire({
+        icon: 'success',
+        title: 'Saved Successfully',
+        text: 'Maintenance record saved successfully.',
+        timer: 1800,
+        showConfirmButton: false
+      });
+
+      setIsAddModalOpen(false);
+      setDescription('');
+      setCost('');
+      setSelectedVehicle(null);
+      setSearchQuery('');
+      setMaintenanceDate(new Date());
+      loadData();
+
+    } catch (err) {
+      Swal.close();
+      swalDark.fire({
+        icon: 'error',
+        title: 'Save Failed',
+        text: err.message
+      });
+    }
+  };
 
   const handleDeleteLog = async (logId) => {
     const confirmResult = await swalDark.fire({
@@ -230,29 +219,27 @@ export default function MaintenanceTab() {
       <style>{`
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-        /* =========================================================
-           CARVIA LUXURY Theme Overrides for react-datepicker
-        ========================================================= */
-     .react-datepicker-wrapper {
-    width: 100% !important;
-    display: block !important;
-  }
-          .swal2-container {
-    z-index: 99999 !important;
-  }
+        .react-datepicker-wrapper {
+          width: 100% !important;
+          display: block !important;
+        }
 
-       .carvia-datepicker {
-    width: 100% !important;
-    min-height: 45px !important;
-    background: #0E0E11 !important;
-    border: 1px solid #2A2A2F !important;
-    border-radius: 10px !important;
-    padding: 10px 14px !important;
-    color: #FFF !important;
-    font-size: 13px !important;
-    outline: none !important;
-    box-sizing: border-box !important;
-  }
+        .swal2-container {
+          z-index: 99999 !important;
+        }
+
+        .carvia-datepicker {
+          width: 100% !important;
+          min-height: 45px !important;
+          background: #0E0E11 !important;
+          border: 1px solid #2A2A2F !important;
+          border-radius: 10px !important;
+          padding: 10px 14px !important;
+          color: #FFF !important;
+          font-size: 13px !important;
+          outline: none !important;
+          box-sizing: border-box !important;
+        }
 
         .carvia-datepicker:focus {
           border-color: #FF6A00 !important;
@@ -327,20 +314,15 @@ export default function MaintenanceTab() {
           border-width: 2px 2px 0 0 !important;
         }
 
-        .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
-          border-color: #FFFFFF !important;
-        }
-
-        /* Remove default arrow indicator callout */
         .react-datepicker__triangle {
           display: none !important;
         }
 
         .swal2-dark-popup {
-    border: 1px solid #2A2A2F !important;
-    border-radius: 16px !important;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6) !important;
-  }
+          border: 1px solid #2A2A2F !important;
+          border-radius: 16px !important;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.6) !important;
+        }
 
         .maintenance-tr {
           transition: background 0.15s ease-in-out;
@@ -364,7 +346,6 @@ export default function MaintenanceTab() {
           <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '800', letterSpacing: '-0.02em', color: '#FFF' }}>
             Maintenance Log Database
           </h2>
-          
         </div>
         <div style={{ display: 'flex', gap: '12px' }}>
           <button style={styles.refreshBtn} onClick={loadData} title="Refresh Data">
@@ -424,34 +405,34 @@ export default function MaintenanceTab() {
                       </div>
                     </td>
                     <td style={styles.td}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div style={styles.carIconWrapper}>
                           <CarFront size={16} color="#FF6A00" />
                         </div>
-                        <div>
-                          <div style={{ fontWeight: '700', color: '#FFFFFF', fontSize: '14px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          <span style={{ fontWeight: '700', color: '#FFFFFF', fontSize: '14px', whiteSpace: 'nowrap' }}>
                             {vehicle.make} {vehicle.model}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#71717A', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          </span>
+                          <span style={{ fontSize: '12px', color: '#71717A', display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
                             <BadgeInfo size={12} color="#71717A" />
-                            <span>Plate:</span> <span style={{ color: '#A1A1AA' }}>{vehicle.plateNumber || 'N/A'}</span>
-                          </div>
+                            Plate: <strong style={{ color: '#A1A1AA', fontWeight: '500' }}>{vehicle.plateNumber || 'N/A'}</strong>
+                          </span>
                         </div>
                       </div>
                     </td>
                     <td style={styles.td}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#A1A1AA', fontSize: '13px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#A1A1AA', fontSize: '13px', whiteSpace: 'nowrap' }}>
                         <CalendarDays size={14} color="#FF6A00" />
                         {new Date(rawDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
                       </div>
                     </td>
                     <td style={styles.td}>
-                      <div style={{ display: 'flex', alignItems: 'center', color: '#22C55E', fontWeight: '700', fontSize: '14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', color: '#22C55E', fontWeight: '700', fontSize: '14px', whiteSpace: 'nowrap' }}>
                         <DollarSign size={14} style={{ marginRight: '-2px' }} />
                         {Number(costVal).toFixed(2)}
                       </div>
                     </td>
-                    <td style={{ ...styles.td, color: '#D4D4D8', fontSize: '13px', maxWidth: '320px', lineHeight: '1.4' }}>
+                    <td style={{ ...styles.td, color: '#D4D4D8', fontSize: '13px', maxWidth: '280px', lineHeight: '1.4' }}>
                       {desc}
                     </td>
                     <td style={{ ...styles.td, textAlign: 'right' }}>
@@ -471,7 +452,7 @@ export default function MaintenanceTab() {
         </div>
       )}
 
-      {/* LUXURY MODAL WITH TWO-COLUMN LAYOUT & CUSTOM SEARCHABLE VEHICLE CARDS */}
+      {/* LUXURY MODAL */}
       {isAddModalOpen && (
         <div style={styles.overlay} onClick={() => setIsAddModalOpen(false)}>
           <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -491,8 +472,6 @@ export default function MaintenanceTab() {
             </div>
 
             <form onSubmit={handleCreateLog} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              
-              {/* TWO COLUMN ROW: VEHICLE SELECT & DATE */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 
                 {/* CUSTOM CARD DROPDOWN SELECTOR */}
@@ -583,21 +562,21 @@ export default function MaintenanceTab() {
                   </div>
                 </div>
 
-                {/* 3. CUSTOM REACT DATEPICKER INTEGRATION */}
+                {/* DATEPICKER */}
                 <div style={styles.formGroup}>
-  <label style={styles.label}>
-    <CalendarDays size={12} color="#FF6A00" /> MAINTENANCE DATE
-  </label>
-  <DatePicker 
-    selected={maintenanceDate} 
-    onChange={(date) => setMaintenanceDate(date)} 
-    dateFormat="yyyy-MM-dd"
-    className="carvia-datepicker"
-    calendarClassName="carvia-calendar"
-    popperClassName="carvia-popper"
-    required
-  />
-</div>
+                  <label style={styles.label}>
+                    <CalendarDays size={12} color="#FF6A00" /> MAINTENANCE DATE
+                  </label>
+                  <DatePicker 
+                    selected={maintenanceDate} 
+                    onChange={(date) => setMaintenanceDate(date)} 
+                    dateFormat="yyyy-MM-dd"
+                    className="carvia-datepicker"
+                    calendarClassName="carvia-calendar"
+                    popperClassName="carvia-popper"
+                    required
+                  />
+                </div>
               </div>
 
               {/* SELECTED VEHICLE PREVIEW CARD */}
@@ -689,15 +668,6 @@ const styles = {
     alignItems: 'center', 
     marginBottom: '28px' 
   },
-  codeBadge: {
-    background: '#18181C',
-    color: '#FF6A00',
-    padding: '2px 8px',
-    borderRadius: '6px',
-    border: '1px solid #2A2A2F',
-    fontFamily: 'monospace',
-    fontSize: '12px'
-  },
   refreshBtn: { 
     background: '#18181C', 
     border: '1px solid #2A2A2F', 
@@ -756,7 +726,8 @@ const styles = {
     color: '#71717A', 
     fontSize: '11px', 
     fontWeight: '800', 
-    letterSpacing: '0.05em' 
+    letterSpacing: '0.05em',
+    whiteSpace: 'nowrap'
   },
   tr: { 
     borderBottom: '1px solid #2A2A2F' 
@@ -770,17 +741,18 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     background: '#18181C',
-    padding: '4px 10px',
+    padding: '6px 10px',
     borderRadius: '6px',
     border: '1px solid #2A2A2F',
     fontFamily: 'monospace',
     fontSize: '12px',
     color: '#FF6A00',
-    fontWeight: '700'
+    fontWeight: '700',
+    whiteSpace: 'nowrap'
   },
   carIconWrapper: {
-    width: '32px',
-    height: '32px',
+    width: '36px',
+    height: '36px',
     borderRadius: '8px',
     background: 'rgba(255, 106, 0, 0.08)',
     border: '1px solid rgba(255, 106, 0, 0.18)',

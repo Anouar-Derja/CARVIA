@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import Swal from 'sweetalert2';
 
 const locations = [
   { name: "Marrakech - Menara Airport", code: "RAK" },
@@ -9,51 +10,68 @@ const locations = [
   { name: "Fes - Saïss Airport", code: "FEZ" }
 ];
 
-// Simple premium dark-theme calendar helper functions
-const getDaysInMonth = (month, year) => new Date(year, month + 1, 0).getDate();
-const getFirstDayOfMonth = (month, year) => new Date(year, month, 1).getDay();
-const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
 export default function SearchBar({ onSearch }) {
+  const currentDate = new Date();
+  const today = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+
   const [pickup, setPickup] = useState(locations[0]);
   const [returnPt, setReturnPt] = useState(locations[0]);
-  
-  // Dates stored as clean strings (YYYY-MM-DD)
-  const [pickupDate, setPickupDate] = useState("");
-  const [returnDate, setReturnDate] = useState("");
+  const [pickupDate, setPickupDate] = useState('');
+  const [returnDate, setReturnDate] = useState('');
 
-  // UI Dropdown toggles
   const [pickupOpen, setPickupOpen] = useState(false);
   const [returnOpen, setReturnOpen] = useState(false);
   const [pickupCalOpen, setPickupCalOpen] = useState(false);
   const [returnCalOpen, setReturnCalOpen] = useState(false);
 
-  // Calendar navigation states
-  const [pMonth, setPMonth] = useState(6); // July
-  const [pYear, setPYear] = useState(2026);
-  const [rMonth, setRMonth] = useState(6); // July
-  const [rYear, setRYear] = useState(2026);
+  const [isMobile, setIsMobile] = useState(false);
+
+  const [pMonth, setPMonth] = useState(currentDate.getMonth());
+  const [pYear, setPYear] = useState(currentDate.getFullYear());
+  const [rMonth, setRMonth] = useState(currentDate.getMonth());
+  const [rYear, setRYear] = useState(currentDate.getFullYear());
 
   const pickupRef = useRef(null);
   const returnRef = useRef(null);
   const pickupCalRef = useRef(null);
   const returnCalRef = useRef(null);
 
-  // Close all custom dropdowns when clicking outside
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (pickupRef.current && !pickupRef.current.contains(event.target)) setPickupOpen(false);
-      if (returnRef.current && !returnRef.current.contains(event.target)) setReturnOpen(false);
-      if (pickupCalRef.current && !pickupCalRef.current.contains(event.target)) setPickupCalOpen(false);
-      if (returnCalRef.current && !returnCalRef.current.contains(event.target)) setReturnCalOpen(false);
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleResize = () => setIsMobile(window.innerWidth <= 850);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (isMobile) return;
+      if (pickupRef.current && !pickupRef.current.contains(e.target)) setPickupOpen(false);
+      if (returnRef.current && !returnRef.current.contains(e.target)) setReturnOpen(false);
+      if (pickupCalRef.current && !pickupCalRef.current.contains(e.target)) setPickupCalOpen(false);
+      if (returnCalRef.current && !returnCalRef.current.contains(e.target)) setReturnCalOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isMobile]);
 
   const handleSearchSubmit = async () => {
     if (!pickupDate || !returnDate) {
-      alert("Please choose both Pick-Up and Return dates.");
+      Swal.fire({
+        title: 'Dates Required',
+        text: 'Please choose both Pick-Up and Return dates.',
+        icon: 'warning',
+        iconColor: '#ff5a00',
+        background: '#16171a',
+        color: '#ffffff',
+        confirmButtonText: 'Got It',
+        buttonsStyling: false,
+        customClass: {
+          popup: 'custom-swal-popup',
+          title: 'custom-swal-title',
+          confirmButton: 'custom-swal-button'
+        }
+      });
       return;
     }
 
@@ -88,123 +106,402 @@ export default function SearchBar({ onSearch }) {
     }
   };
 
-  // Renders a custom, responsive dark calendar widget
-  const renderCalendar = (month, year, setMonth, setYear, selectedDate, onSelectDate, closeCalendar) => {
-    const daysInMonth = getDaysInMonth(month, year);
-    const firstDay = getFirstDayOfMonth(month, year);
-    const days = [];
+  const closeAll = () => {
+    setPickupOpen(false);
+    setReturnOpen(false);
+    setPickupCalOpen(false);
+    setReturnCalOpen(false);
+  };
 
-    // Empty blank spacers for days of the week leading up to the 1st
-    for (let i = 0; i < firstDay; i++) {
-      days.push(<div key={`empty-${i}`} style={{ width: '32px', height: '32px' }} />);
-    }
+  const renderLocationModal = (title, currentLoc, onSelect, onClose) => (
+    <div style={{
+      position: 'fixed',
+      inset: 0,
+      backgroundColor: 'rgba(0, 0, 0, 0.75)',
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      zIndex: 9999,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '16px',
+      animation: 'fadeIn 0.2s ease-out'
+    }} onClick={onClose}>
+      
+      <div style={{
+        backgroundColor: '#111215',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
+        borderRadius: '28px',
+        width: '95%',
+        maxWidth: '1200px',
+        padding: '20px 20px 24px 20px',
+        boxShadow: '0 30px 60px rgba(0,0,0,0.95)',
+        boxSizing: 'border-box',
+        overflow: 'hidden',
+        animation: 'fadeIn 0.25s ease-out'
+      }} onClick={(e) => e.stopPropagation()}>
+        
+        <div style={{
+          width: '36px',
+          height: '4px',
+          backgroundColor: 'rgba(255, 255, 255, 0.2)',
+          borderRadius: '2px',
+          margin: '0 auto 16px auto'
+        }} />
 
-    // Interactive day grid cells
-    for (let day = 1; day <= daysInMonth; day++) {
-      const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const isSelected = selectedDate === dateString;
-      days.push(
-        <div
-          key={day}
-          onClick={() => {
-            onSelectDate(dateString);
-            closeCalendar();
-          }}
-          style={{
-            width: '32px',
-            height: '32px',
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+          <div>
+            <span style={{ fontSize: '10px', color: '#ff5a00', fontWeight: '800', letterSpacing: '1.2px', textTransform: 'uppercase' }}>Carvia Locations</span>
+            <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff', margin: '2px 0 0' }}>{title}</h3>
+          </div>
+          <button onClick={onClose} style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.06)',
+            border: 'none',
+            borderRadius: '50%',
+            width: '34px',
+            height: '34px',
+            color: '#88888b',
+            cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            borderRadius: '50%',
-            fontSize: '12px',
-            fontWeight: '700',
-            cursor: 'pointer',
-            backgroundColor: isSelected ? '#ff5a00' : 'transparent',
-            color: isSelected ? '#ffffff' : '#e4e4e7',
-            transition: 'all 0.15s ease',
-          }}
-          onMouseEnter={(e) => {
-            if (!isSelected) {
-              e.currentTarget.style.backgroundColor = 'rgba(255, 90, 0, 0.15)';
-              e.currentTarget.style.color = '#ff5a00';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (!isSelected) {
-              e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = '#e4e4e7';
-            }
-          }}
+            fontSize: '14px'
+          }}>✕</button>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          maxHeight: '60vh',
+          overflowY: 'auto',
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none'
+        }} className="hide-scrollbar">
+          {locations.map((loc) => {
+            const isSelected = currentLoc.code === loc.code;
+            const cityName = loc.name.split(' - ')[0];
+            const airportName = loc.name.split(' - ')[1] || '';
+
+            return (
+              <div
+                key={loc.code}
+                onClick={() => { onSelect(loc); onClose(); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '14px',
+                  padding: '12px 20px',
+                  borderRadius: '50px',
+                  border: isSelected ? '1px solid #ff5a00' : '1px solid rgba(255, 255, 255, 0.06)',
+                  backgroundColor: isSelected ? 'rgba(255, 90, 0, 0.1)' : 'rgba(255, 255, 255, 0.03)',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                <div style={{
+                  backgroundColor: isSelected ? '#ff5a00' : 'rgba(255, 255, 255, 0.08)',
+                  color: isSelected ? '#ffffff' : '#ff5a00',
+                  fontWeight: '800',
+                  fontSize: '12px',
+                  borderRadius: '50px',
+                  padding: '8px 0',
+                  width: '46px',
+                  textAlign: 'center',
+                  flexShrink: 0
+                }}>
+                  {loc.code}
+                </div>
+                
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#ffffff' }}>{cityName}</div>
+                  <div style={{ fontSize: '11px', color: '#71717a', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {airportName}
+                  </div>
+                </div>
+
+                {isSelected && (
+                  <div style={{
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '50%',
+                    backgroundColor: '#ff5a00',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  const handlePrevMonth = (month, setMonth, year, setYear) => {
+    const isCurrentMonth = month === currentDate.getMonth() && year === currentDate.getFullYear();
+    if (isCurrentMonth) return;
+
+    if (month === 0) {
+      setMonth(11);
+      setYear(year - 1);
+    } else {
+      setMonth(month - 1);
+    }
+  };
+
+  const handleNextMonth = (month, setMonth, year, setYear) => {
+    if (month === 11) {
+      setMonth(0);
+      setYear(year + 1);
+    } else {
+      setMonth(month + 1);
+    }
+  };
+
+  const renderCalendar = (month, year, setMonth, setYear, selectedDate, setSelectedDate, onClose, minAllowedDate = today) => {
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+    
+    const isCurrentMonthView = month === currentDate.getMonth() && year === currentDate.getFullYear();
+
+    // --- MOBILE CALENDAR UI ---
+    if (isMobile) {
+      return (
+        <div 
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px'
+          }} 
+          onClick={onClose}
         >
-          {day}
+          <div 
+            style={{
+              backgroundColor: '#16171a',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              borderRadius: '24px',
+              width: '100%',
+              maxWidth: '340px',
+              padding: '20px 16px',
+              boxShadow: '0 25px 50px rgba(0,0,0,0.85)',
+              boxSizing: 'border-box',
+              overflow: 'hidden'
+            }} 
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '12px' }}>
+              <button 
+                onClick={() => handlePrevMonth(month, setMonth, year, setYear)} 
+                disabled={isCurrentMonthView}
+                style={{ background: 'none', border: 'none', color: isCurrentMonthView ? 'rgba(255,255,255,0.15)' : '#ff5a00', cursor: isCurrentMonthView ? 'not-allowed' : 'pointer', fontWeight: '800', fontSize: '20px', padding: '0 8px' }}
+              >‹</button>
+              <span style={{ color: '#ffffff', fontSize: '15px', fontWeight: '800' }}>
+                {new Date(year, month).toLocaleString('default', { month: 'long' })} {year}
+              </span>
+              <button onClick={() => handleNextMonth(month, setMonth, year, setYear)} style={{ background: 'none', border: 'none', color: '#ff5a00', cursor: 'pointer', fontWeight: '800', fontSize: '20px', padding: '0 8px' }}>›</button>
+            </div>
+
+            {/* Mobile Days Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px', textAlign: 'center', justifyItems: 'center', width: '100%' }}>
+              {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, idx) => (
+                <span key={idx} style={{ fontSize: '12px', color: '#ff5a00', fontWeight: '800', marginBottom: '6px', width: '100%' }}>{d}</span>
+              ))}
+              {Array.from({ length: firstDayIndex }).map((_, idx) => (
+                <div key={`empty-${idx}`} style={{ width: '100%', aspectRatio: '1' }} />
+              ))}
+              {days.map((day) => {
+                const dateObj = new Date(year, month, day);
+                const isPast = dateObj < minAllowedDate;
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isSel = selectedDate === dateStr;
+
+                return (
+                  <button
+                    key={day}
+                    disabled={isPast}
+                    onClick={() => { if (!isPast) { setSelectedDate(dateStr); onClose(); } }}
+                    style={{
+                      width: '100%',
+                      maxWidth: '36px',
+                      aspectRatio: '1',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: isSel ? '#ff5a00' : 'transparent',
+                      color: isPast ? '#4a4b50' : isSel ? '#ffffff' : '#d1d1d6',
+                      border: 'none',
+                      borderRadius: '50%',
+                      fontSize: '13px',
+                      fontWeight: '700',
+                      cursor: isPast ? 'not-allowed' : 'pointer',
+                      padding: 0
+                    }}
+                  >
+                    {day}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       );
     }
 
-    const changeMonth = (direction) => {
-      if (direction === 'prev') {
-        if (month === 0) {
-          setMonth(11);
-          setYear(year - 1);
-        } else {
-          setMonth(month - 1);
-        }
-      } else {
-        if (month === 11) {
-          setMonth(0);
-          setYear(year + 1);
-        } else {
-          setMonth(month + 1);
-        }
-      }
-    };
-
+    // --- DESKTOP CALENDAR UI ---
     return (
-      <div style={calendarDropdownStyle}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '10px' }}>
-          <button onClick={() => changeMonth('prev')} style={calArrowButtonStyle}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="15 18 9 12 15 6"></polyline></svg>
-          </button>
-          <span style={{ fontSize: '13px', fontWeight: '800', color: '#ffffff' }}>
-            {monthNames[month]} {year}
-          </span>
-          <button onClick={() => changeMonth('next')} style={calArrowButtonStyle}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </button>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', justifyItems: 'center', marginBottom: '8px' }}>
-          {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => (
-            <span key={d} style={{ fontSize: '10.5px', color: '#555558', fontWeight: '800' }}>{d}</span>
-          ))}
-          {days}
+      <div style={{ position: 'absolute', top: 'calc(100% + 14px)', left: '50%', transform: 'translateX(-50%)', zIndex: 120 }} onClick={(e) => e.stopPropagation()}>
+        <div style={{
+          backgroundColor: '#16171a',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          borderRadius: '20px',
+          width: '320px',
+          padding: '18px',
+          boxShadow: '0 25px 50px rgba(0,0,0,0.85)',
+          boxSizing: 'border-box',
+          overflow: 'hidden'
+        }}>
+          {/* Header */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '10px' }}>
+            <button 
+              onClick={() => handlePrevMonth(month, setMonth, year, setYear)} 
+              disabled={isCurrentMonthView}
+              style={{ background: 'none', border: 'none', color: isCurrentMonthView ? 'rgba(255,255,255,0.15)' : '#ff5a00', cursor: isCurrentMonthView ? 'not-allowed' : 'pointer', fontWeight: '800', fontSize: '18px', padding: '0 6px' }}
+            >‹</button>
+            <span style={{ color: '#ffffff', fontSize: '14px', fontWeight: '800', letterSpacing: '0.3px' }}>
+              {new Date(year, month).toLocaleString('default', { month: 'long' })} {year}
+            </span>
+            <button onClick={() => handleNextMonth(month, setMonth, year, setYear)} style={{ background: 'none', border: 'none', color: '#ff5a00', cursor: 'pointer', fontWeight: '800', fontSize: '18px', padding: '0 6px' }}>›</button>
+          </div>
+
+          {/* Desktop Days Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px', justifyItems: 'center', width: '100%' }}>
+            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, idx) => (
+              <span key={idx} style={{ fontSize: '11px', color: '#ff5a00', fontWeight: '800', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '24px' }}>{d}</span>
+            ))}
+            {Array.from({ length: firstDayIndex }).map((_, idx) => (
+              <div key={`empty-${idx}`} style={{ width: '100%', aspectRatio: '1' }} />
+            ))}
+            {days.map((day) => {
+              const dateObj = new Date(year, month, day);
+              const isPast = dateObj < minAllowedDate;
+              const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              const isSel = selectedDate === dateStr;
+
+              return (
+                <button
+                  key={day}
+                  disabled={isPast}
+                  onClick={() => { if (!isPast) { setSelectedDate(dateStr); onClose(); } }}
+                  style={{
+                    width: '100%',
+                    maxWidth: '34px',
+                    aspectRatio: '1',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: isSel ? '#ff5a00' : 'transparent',
+                    color: isPast ? '#4a4b50' : isSel ? '#ffffff' : '#d1d1d6',
+                    border: 'none',
+                    borderRadius: '50%',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: isPast ? 'not-allowed' : 'pointer',
+                    transition: 'all 0.15s ease',
+                    padding: 0
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isPast && !isSel) {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 90, 0, 0.15)';
+                      e.currentTarget.style.color = '#ff5a00';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isPast && !isSel) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = '#d1d1d6';
+                    }
+                  }}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
   };
 
+  const dividerStyle = {
+    width: '1px',
+    height: '32px',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)'
+  };
+
+  const minReturnDate = pickupDate ? new Date(pickupDate) : today;
+
   return (
     <div style={{ display: 'flex', justifyContent: 'center', width: '100%', position: 'relative', zIndex: 90 }}>
-      
-      {/* Scrollbar Custom Injector */}
       <style>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 5px;
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
         }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: rgba(255, 255, 255, 0.02);
-          border-radius: 100px;
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); border-radius: 100px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #ff5a00; border-radius: 100px; }
+
+        /* SweetAlert2 Glassmorphism Styling */
+        .custom-swal-popup {
+          border: 1px solid rgba(255, 255, 255, 0.12) !important;
+          border-radius: 24px !important;
+          box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9) !important;
+          padding: 24px !important;
+          backdrop-filter: blur(16px) !important;
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #ff5a00;
-          border-radius: 100px;
+
+        .custom-swal-title {
+          font-size: 20px !important;
+          font-weight: 800 !important;
+          color: #ffffff !important;
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #ff6c1a;
+
+        .custom-swal-button {
+          background-color: #ff5a00 !important;
+          color: #ffffff !important;
+          font-size: 14px !important;
+          font-weight: 800 !important;
+          padding: 12px 32px !important;
+          border-radius: 50px !important;
+          border: none !important;
+          cursor: pointer !important;
+          box-shadow: 0 4px 15px rgba(255, 90, 0, 0.35) !important;
+          transition: transform 0.15s ease, background-color 0.15s ease !important;
+          margin-top: 10px !important;
+        }
+
+        .custom-swal-button:hover {
+          background-color: #e04f00 !important;
+          transform: translateY(-1px);
         }
       `}</style>
 
-      <div style={{
+      <div className="search-bar-container" style={{
         background: 'linear-gradient(135deg, rgba(26,26,30,.92), rgba(14,14,18,.92))',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
@@ -218,12 +515,11 @@ export default function SearchBar({ onSearch }) {
         maxWidth: '1200px',
         boxShadow: '0 30px 60px rgba(0,0,0,0.6)',
         boxSizing: 'border-box'
-       
       }}>
 
-        {/*  PICKUP POINT DROPDOWN */}
-        <div ref={pickupRef} style={{ position: 'relative', flex: 1, cursor: 'pointer',minWidth: 0 }}>
-          <div onClick={() => { setPickupOpen(!pickupOpen); setReturnOpen(false); setPickupCalOpen(false); setReturnCalOpen(false); }} style={{ display: 'flex', flexDirection: 'column' }}>
+        {/* PICKUP POINT */}
+        <div ref={pickupRef} className="search-field-box" style={{ position: 'relative', flex: 1, cursor: 'pointer', minWidth: 0 }}>
+          <div onClick={() => { closeAll(); setPickupOpen(true); }} style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span style={{ fontSize: '10px', color: '#88888b', fontWeight: '800', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Pickup Point</span>
@@ -237,21 +533,33 @@ export default function SearchBar({ onSearch }) {
           </div>
 
           {pickupOpen && (
-            <div className="custom-scrollbar" style={dropdownListStyle}>
-              {locations.map((loc) => (
-                <div key={loc.code} onClick={() => { setPickup(loc); setPickupOpen(false); }} style={dropdownItemStyle(pickup.code === loc.code)}>
-                  {loc.name} ({loc.code})
-                </div>
-              ))}
-            </div>
+            isMobile ? (
+              renderLocationModal('Select Pickup', pickup, setPickup, () => setPickupOpen(false))
+            ) : (
+              <div className="custom-scrollbar" style={{
+                position: 'absolute', top: 'calc(100% + 14px)', left: 0, backgroundColor: '#16171a',
+                border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '16px', padding: '8px', zIndex: 120, width: '280px', maxHeight: '280px', overflowY: 'auto',
+                boxShadow: '0 25px 50px rgba(0,0,0,0.85)'
+              }}>
+                {locations.map((loc) => (
+                  <div key={loc.code} onClick={() => { setPickup(loc); setPickupOpen(false); }} style={{
+                    padding: '12px 14px', cursor: 'pointer', fontSize: '13px', fontWeight: '700', borderRadius: '8px',
+                    color: pickup.code === loc.code ? '#ff5a00' : '#ffffff', backgroundColor: pickup.code === loc.code ? 'rgba(255,90,0,0.08)' : 'transparent',
+                    marginBottom: '2px', transition: 'all 0.1s ease'
+                  }}>
+                    {loc.name} ({loc.code})
+                  </div>
+                ))}
+              </div>
+            )
           )}
         </div>
 
-        <div style={dividerStyle} />
+        <div className="search-divider" style={dividerStyle} />
 
-        {/*  RETURN POINT DROPDOWN */}
-        <div ref={returnRef} style={{ position: 'relative', flex: 1, cursor: 'pointer',minWidth: 0 }}>
-          <div onClick={() => { setReturnOpen(!returnOpen); setPickupOpen(false); setPickupCalOpen(false); setReturnCalOpen(false); }} style={{ display: 'flex', flexDirection: 'column' }}>
+        {/* RETURN POINT */}
+        <div ref={returnRef} className="search-field-box" style={{ position: 'relative', flex: 1, cursor: 'pointer', minWidth: 0 }}>
+          <div onClick={() => { closeAll(); setReturnOpen(true); }} style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span style={{ fontSize: '10px', color: '#88888b', fontWeight: '800', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Return Point</span>
@@ -265,21 +573,33 @@ export default function SearchBar({ onSearch }) {
           </div>
 
           {returnOpen && (
-            <div className="custom-scrollbar" style={dropdownListStyle}>
-              {locations.map((loc) => (
-                <div key={loc.code} onClick={() => { setReturnPt(loc); setReturnOpen(false); }} style={dropdownItemStyle(returnPt.code === loc.code)}>
-                  {loc.name} ({loc.code})
-                </div>
-              ))}
-            </div>
+            isMobile ? (
+              renderLocationModal('Select Return', returnPt, setReturnPt, () => setReturnOpen(false))
+            ) : (
+              <div className="custom-scrollbar" style={{
+                position: 'absolute', top: 'calc(100% + 14px)', left: 0, backgroundColor: '#16171a',
+                border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '16px', padding: '8px', zIndex: 120, width: '280px', maxHeight: '280px', overflowY: 'auto',
+                boxShadow: '0 25px 50px rgba(0,0,0,0.85)'
+              }}>
+                {locations.map((loc) => (
+                  <div key={loc.code} onClick={() => { setReturnPt(loc); setReturnOpen(false); }} style={{
+                    padding: '12px 14px', cursor: 'pointer', fontSize: '13px', fontWeight: '700', borderRadius: '8px',
+                    color: returnPt.code === loc.code ? '#ff5a00' : '#ffffff', backgroundColor: returnPt.code === loc.code ? 'rgba(255,90,0,0.08)' : 'transparent',
+                    marginBottom: '2px', transition: 'all 0.1s ease'
+                  }}>
+                    {loc.name} ({loc.code})
+                  </div>
+                ))}
+              </div>
+            )
           )}
         </div>
 
-        <div style={dividerStyle} />
+        <div className="search-divider" style={dividerStyle} />
 
-        {/* PREMIUM CUSTOM PICKUP DATE SELECTOR */}
-        <div ref={pickupCalRef} style={{ position: 'relative', flex: 1, cursor: 'pointer',minWidth: 0 }}>
-          <div onClick={() => { setPickupCalOpen(!pickupCalOpen); setPickupOpen(false); setReturnOpen(false); setReturnCalOpen(false); }} style={{ display: 'flex', flexDirection: 'column' }}>
+        {/* PICKUP DATE */}
+        <div ref={pickupCalRef} className="search-field-box" style={{ position: 'relative', flex: 1, cursor: 'pointer', minWidth: 0 }}>
+          <div onClick={() => { closeAll(); setPickupCalOpen(true); }} style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               <span style={{ fontSize: '10px', color: '#88888b', fontWeight: '800', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Pick-Up Date</span>
@@ -292,14 +612,14 @@ export default function SearchBar({ onSearch }) {
             </div>
           </div>
 
-          {pickupCalOpen && renderCalendar(pMonth, pYear, setPMonth, setPYear, pickupDate, setPickupDate, () => setPickupCalOpen(false))}
+          {pickupCalOpen && renderCalendar(pMonth, pYear, setPMonth, setPYear, pickupDate, setPickupDate, () => setPickupCalOpen(false), today)}
         </div>
 
-        <div style={dividerStyle} />
+        <div className="search-divider" style={dividerStyle} />
 
-        {/* 📅 PREMIUM CUSTOM RETURN DATE SELECTOR */}
-        <div ref={returnCalRef} style={{ position: 'relative', flex: 1, cursor: 'pointer',minWidth: 0 }}>
-          <div onClick={() => { setReturnCalOpen(!returnCalOpen); setPickupOpen(false); setReturnOpen(false); setPickupCalOpen(false); }} style={{ display: 'flex', flexDirection: 'column' }}>
+        {/* RETURN DATE */}
+        <div ref={returnCalRef} className="search-field-box" style={{ position: 'relative', flex: 1, cursor: 'pointer', minWidth: 0 }}>
+          <div onClick={() => { closeAll(); setReturnCalOpen(true); }} style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               <span style={{ fontSize: '10px', color: '#88888b', fontWeight: '800', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Return Date</span>
@@ -312,12 +632,13 @@ export default function SearchBar({ onSearch }) {
             </div>
           </div>
 
-          {returnCalOpen && renderCalendar(rMonth, rYear, setRMonth, setRYear, returnDate, setReturnDate, () => setReturnCalOpen(false))}
+          {returnCalOpen && renderCalendar(rMonth, rYear, setRMonth, setRYear, returnDate, setReturnDate, () => setReturnCalOpen(false), minReturnDate)}
         </div>
 
-        {/* PREMIUM GLOWING SEARCH BUTTON */}
-        <button 
+        {/* SUBMIT BUTTON */}
+        <button
           onClick={handleSearchSubmit}
+          className="search-submit-btn"
           style={{
             backgroundColor: '#ff5a00',
             border: 'none',
@@ -329,89 +650,17 @@ export default function SearchBar({ onSearch }) {
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'center',
             gap: '8px',
             boxShadow: '0 4px 15px rgba(255, 90, 0, 0.35)',
-            transition: 'all 0.2s ease',
             whiteSpace: 'nowrap'
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#ff6c1a';
-            e.currentTarget.style.transform = 'scale(1.03)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#ff5a00';
-            e.currentTarget.style.transform = 'scale(1)';
-          }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span className="search-btn-label">Search</span>
         </button>
 
       </div>
     </div>
   );
 }
-
-// 🖤 LUXURY STYLING SCHEMES
-const dividerStyle = {
-  width: '1px',
-  height: '36px',
-  backgroundColor: 'rgba(255, 255, 255, 0.08)'
-};
-
-const dropdownListStyle = {
-  position: 'absolute',
-  top: 'calc(100% + 18px)',
-  left: '-12px',
-  width: '260px',
-  maxHeight: '250px',
-  backgroundColor: '#121214',
-  border: '1px solid rgba(255, 255, 255, 0.08)',
-  borderRadius: '12px',
-  overflowY: 'auto',
-  boxShadow: '0 25px 50px rgba(0,0,0,0.8)',
-  zIndex: 120,
-  padding: '6px',
-  boxSizing: 'border-box'
-};
-
-const dropdownItemStyle = (selected) => ({
-  padding: '12px 14px',
-  borderRadius: '8px',
-  fontSize: '13px',
-  fontWeight: '600',
-  color: selected ? '#ff5a00' : '#d5d5d7',
-  background: selected ? 'rgba(255, 90, 0, 0.08)' : 'transparent',
-  transition: 'all 0.1s ease',
-  marginBottom: '2px',
-  cursor: 'pointer'
-});
-
-const calendarDropdownStyle = {
-  position: 'absolute',
-  top: 'calc(100% + 18px)',
-  left: '50%',
-  transform: 'translateX(-50%)',
-  width: '280px',
-  backgroundColor: '#121214',
-  border: '1px solid rgba(255, 255, 255, 0.08)',
-  borderRadius: '16px',
-  boxShadow: '0 25px 50px rgba(0,0,0,0.8)',
-  zIndex: 120,
-  padding: '18px',
-  boxSizing: 'border-box'
-};
-
-const calArrowButtonStyle = {
-  background: 'rgba(255, 255, 255, 0.03)',
-  border: '1px solid rgba(255, 255, 255, 0.06)',
-  borderRadius: '6px',
-  color: '#ffffff',
-  width: '26px',
-  height: '26px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  cursor: 'pointer',
-  transition: 'all 0.2s'
-};

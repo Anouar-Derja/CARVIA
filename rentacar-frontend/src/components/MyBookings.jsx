@@ -238,9 +238,9 @@ export default function MyBookings({ onBrowseFleet }) {
         
         .booking-row-premium-card { 
           display: grid; 
-          grid-template-columns: 1.2fr 1fr 0.8fr;
+          grid-template-columns: 1.2fr 1fr 140px 180px; 
           align-items: center; 
-          gap: 24px;
+          gap: 20px;
           background: #0f0f12; 
           border: 1px solid rgba(255, 255, 255, 0.06); 
           border-radius: 20px; 
@@ -313,18 +313,29 @@ export default function MyBookings({ onBrowseFleet }) {
         
         .booking-res-id-text { font-size: 12px; color: #66666a; font-weight: 700; }
         
-        .booking-card-right-section { text-align: right; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 10px; }
+        .booking-price-container {
+          text-align: right;
+          width: 100%;
+        }
+
         .booking-price-header-label { font-size: 10px; color: #66666a; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 2px; }
         .booking-price-output-text { font-size: 28px; font-weight: 900; color: #ff5a00; line-height: 1; letter-spacing: -1px; }
         
-        .booking-action-group { display: flex; align-items: center; gap: 8px; }
+        .booking-card-right-section { 
+          display: flex; 
+          align-items: center; 
+          justify-content: flex-end; 
+          width: 100%;
+        }
+
+        .booking-action-group { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
 
         .booking-book-again-btn {
           background: #ff5a00;
           color: #ffffff;
           border: none;
           border-radius: 8px;
-          padding: 7px 14px;
+          padding: 8px 14px;
           font-size: 11px;
           font-weight: 800;
           cursor: pointer;
@@ -334,27 +345,34 @@ export default function MyBookings({ onBrowseFleet }) {
         .booking-book-again-btn:hover { background: #e04f00; }
 
         .booking-trash-delete-btn { 
-          background: rgba(239, 68, 68, 0.06); 
-          border: 1px solid rgba(239, 68, 68, 0.15); 
+          background: rgba(239, 68, 68, 0.08); 
+          border: 1px solid rgba(239, 68, 68, 0.25); 
           color: #ef4444; 
           border-radius: 8px; 
-          padding: 7px 12px; 
-          font-size: 11px; 
-          font-weight: 800; 
+          padding: 8px 14px;
+          font-size: 12px;
+          font-weight: 700; 
           cursor: pointer; 
-          display: flex; 
+          display: inline-flex; 
           align-items: center; 
+          justify-content: center;
           gap: 6px; 
           transition: all 0.2s ease; 
+          white-space: nowrap;
+          width: auto;
         }
-        .booking-trash-delete-btn:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+        .booking-trash-delete-btn:hover { 
+          background: #ef4444; 
+          color: #ffffff; 
+          border-color: #ef4444; 
+        }
 
         .booking-permanent-remove-btn {
           background: rgba(255, 255, 255, 0.04);
           border: 1px solid rgba(255, 255, 255, 0.1);
           color: #88888b;
           border-radius: 8px;
-          padding: 7px 12px;
+          padding: 8px 14px;
           font-size: 11px;
           font-weight: 800;
           cursor: pointer;
@@ -364,6 +382,21 @@ export default function MyBookings({ onBrowseFleet }) {
           transition: all 0.2s ease;
         }
         .booking-permanent-remove-btn:hover { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+
+        @media (max-width: 900px) {
+          .booking-row-premium-card {
+            grid-template-columns: 1fr;
+            gap: 16px;
+          }
+          .booking-price-container {
+            text-align: left;
+          }
+          .booking-card-right-section {
+            justify-content: flex-start;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 16px;
+          }
+        }
         
         .swal2-premium-dark-round { border-radius: 24px !important; background: #141417 !important; border: 1px solid rgba(255,255,255,0.08) !important; font-family: inherit; }
         .swal2-premium-dark-title { font-weight: 900 !important; text-transform: uppercase !important; }
@@ -422,7 +455,7 @@ export default function MyBookings({ onBrowseFleet }) {
 
             return (
               <div key={bId} className="booking-row-premium-card" style={{ animationDelay: `${idx * 0.05}s` }}>
-                {/* 1. LEFT COLUMN: IMAGE + MAKE & MODEL + SPECS */}
+                {/* 1. VEHICLE DETAILS */}
                 <div className="booking-card-left-section">
                   <div className="booking-card-image-box">
                     <img 
@@ -444,7 +477,7 @@ export default function MyBookings({ onBrowseFleet }) {
                   </div>
                 </div>
 
-                {/* 2. CENTER COLUMN: BADGES + DATES + LOCATION */}
+                {/* 2. DATES & LOCATION */}
                 <div className="booking-card-center-section">
                   <div className="booking-badge-row">
                     <span className={`booking-premium-status-badge ${statusStr}`}>{badgeContent}</span>
@@ -462,13 +495,14 @@ export default function MyBookings({ onBrowseFleet }) {
                   </div>
                 </div>
 
-                {/* 3. RIGHT COLUMN: PRICE + ACTIONS */}
+                {/* 3. PRICE COLUMN (ALIGNED IN FIXED COLUMN) */}
+                <div className="booking-price-container">
+                  <span className="booking-price-header-label">Rental Total</span>
+                  <div className="booking-price-output-text">{formatCurrency(grossPrice)}</div>
+                </div>
+
+                {/* 4. ACTIONS COLUMN */}
                 <div className="booking-card-right-section">
-                  <div>
-                    <span className="booking-price-header-label">Rental Total</span>
-                    <div className="booking-price-output-text">{formatCurrency(grossPrice)}</div>
-                  </div>
-                  
                   {statusStr !== 'cancelled' && statusStr !== 'completed' ? (
                     <button className="booking-trash-delete-btn" onClick={() => handleDeleteBookingClick(bId, `${carMake} ${carModel}`)}>
                       ✕ Cancel Reservation

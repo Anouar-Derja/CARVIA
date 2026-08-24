@@ -278,638 +278,552 @@ export default function CustomerDashboard({ userName, stats: initialStats, booki
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const res = await secureRequest(`http://localhost:65034/api/bookings/${bookingId}/cancel`, {
-            method: 'PUT'
-          });
-          if (res.ok) {
-            setBookings(prev => prev.map(b => (b.id === bookingId || b.Id === bookingId) ? { ...b, status: 'Cancelled' } : b));
-            Swal.fire({
-              title: 'Cancelled',
-              text: 'Booking status updated to Cancelled.',
-              icon: 'success',
-              confirmButtonColor: '#ff5a00',
-              background: '#141417',
-              color: '#ffffff'
-            });
-          }
-        } catch (err) {
-          console.error(err);
-        }
-      }
-    });
-  };
+          const res = await secureRequest(`http://localhost:65034/api/bookings/${bookingId}/cancel`, { 
+            method: 'PUT' 
+          }); 
+          if (res.ok) { 
+            setBookings(prev => prev.map(b => (b.id === bookingId || b.Id === bookingId) ? { ...b, status: 'Cancelled' } : b)); 
+            Swal.fire({ 
+              title: 'Cancelled', 
+              text: 'Booking status updated to Cancelled.', 
+              icon: 'success', 
+              confirmButtonColor: '#ff5a00', 
+              background: '#141417', 
+              color: '#ffffff' 
+            }); 
+          } 
+        } catch (err) { 
+          console.error(err); 
+        } 
+      } 
+    }); 
+  }; 
 
-  if (loading) {
-    return (
-      <div style={{ padding: '160px 0', textAlign: 'center', color: '#ff5a00', fontWeight: 'bold' }}>
-        Synchronizing client dashboard...
-      </div>
-    );
-  }
+  if (loading) { 
+    return ( 
+      <div style={{ padding: '160px 0', textAlign: 'center', color: '#ff5a00', fontWeight: 'bold' }}> 
+        Synchronizing client dashboard... 
+      </div> 
+    ); 
+  } 
 
-  const avatarUrl = getAccountAvatar(customer);
-  const firstName = customer?.firstName || userName || 'Valued';
-  const lastName = customer?.lastName || 'Client';
+  const avatarUrl = getAccountAvatar(customer); 
+  const firstName = customer?.firstName || userName || 'Valued'; 
+  const lastName = customer?.lastName || 'Client'; 
 
-  return (
-    <div className="customer-dashboard-shell" style={{ maxWidth: '1320px', margin: '0 auto', padding: '110px 20px 80px 20px', color: '#ffffff' }}>
-      <style>{`
-        .dashboard-sidebar-card {
-          background: #0f0f12;
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 20px;
-          padding: 24px 18px;
-          box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-        }
+  return ( 
+    <div className="customer-dashboard-shell" style={{ maxWidth: '1320px', margin: '0 auto', padding: '110px 20px 80px 20px', color: '#ffffff' }}> 
+      <style>{` 
+        .dashboard-sidebar-card { 
+          background: #0f0f12; 
+          border: 1px solid rgba(255, 255, 255, 0.08); 
+          border-radius: 20px; 
+          padding: 24px 18px; 
+          box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+        } 
 
-        .navbar-avatar-box {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 10px 14px;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 14px;
-        }
-        .navbar-avatar {
-          width: 48px;
-          height: 48px;
-          border-radius: 50%;
-          object-fit: cover;
-          border: 2px solid #ff5a00;
-        }
+        .navbar-avatar-box { 
+          display: flex; 
+          align-items: center; 
+          gap: 12px; 
+          padding: 10px 14px; 
+          background: rgba(255, 255, 255, 0.03); 
+          border: 1px solid rgba(255, 255, 255, 0.08); 
+          border-radius: 14px; 
+        } 
+        .navbar-avatar { 
+          width: 48px; 
+          height: 48px; 
+          border-radius: 50%; 
+          object-fit: cover; 
+          border: 2px solid #ff5a00; 
+        } 
 
-        .sidebar-menu-btn {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 12px 16px;
-          border-radius: 12px;
-          background: transparent;
-          border: 1px solid transparent;
-          color: #a1a1aa;
-          font-size: 13.5px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          text-align: left;
-        }
-        .sidebar-menu-btn:hover {
-          color: #ffffff;
-          background: rgba(255, 255, 255, 0.05);
-        }
-        .sidebar-menu-btn.active {
-          background: rgba(255, 90, 0, 0.12);
-          color: #ff5a00;
-          border-color: rgba(255, 90, 0, 0.3);
-          box-shadow: 0 4px 12px rgba(255, 90, 0, 0.15);
-        }
+        .sidebar-menu-btn { 
+          width: 100%; 
+          display: flex; 
+          align-items: center; 
+          justify-content: space-between; 
+          padding: 12px 16px; 
+          border-radius: 12px; 
+          background: transparent; 
+          border: 1px solid transparent; 
+          color: #a1a1aa; 
+          font-size: 13.5px; 
+          font-weight: 700; 
+          cursor: pointer; 
+          transition: all 0.2s ease; 
+          text-align: left; 
+        } 
+        .sidebar-menu-btn:hover { 
+          color: #ffffff; 
+          background: rgba(255, 255, 255, 0.05); 
+        } 
+        .sidebar-menu-btn.active { 
+          background: rgba(255, 90, 0, 0.12); 
+          color: #ff5a00; 
+          border-color: rgba(255, 90, 0, 0.3); 
+          box-shadow: 0 4px 12px rgba(255, 90, 0, 0.15); 
+        } 
 
-        .stats-grid-container {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 16px;
-          margin-bottom: 28px;
-        }
-        .stat-card-mini {
-          background: #0f0f12;
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 16px;
-          padding: 18px 20px;
-          position: relative;
-          overflow: hidden;
-          transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-        .stat-card-mini:hover {
-          transform: translateY(-2px);
-          border-color: rgba(255, 90, 0, 0.3);
-        }
+        .stats-grid-container { 
+          display: grid; 
+          grid-template-columns: repeat(4, 1fr); 
+          gap: 16px; 
+          margin-bottom: 28px; 
+        } 
+        .stat-card-mini { 
+          background: #0f0f12; 
+          border: 1px solid rgba(255, 255, 255, 0.08); 
+          border-radius: 16px; 
+          padding: 18px 20px; 
+          position: relative; 
+          overflow: hidden; 
+          transition: transform 0.2s ease, border-color 0.2s ease; 
+        } 
+        .stat-card-mini:hover { 
+          transform: translateY(-2px); 
+          border-color: rgba(255, 90, 0, 0.3); 
+        } 
 
-        .booking-premium-card {
-          background: #141418;
-          border: 1px solid rgba(255, 255, 255, 0.07);
-          border-radius: 16px;
-          padding: 18px;
-          margin-bottom: 14px;
-          transition: all 0.2s ease;
-        }
-        .booking-premium-card:hover {
-          border-color: rgba(255, 90, 0, 0.35);
-          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-        }
+        .booking-premium-card { 
+          background: #141418; 
+          border: 1px solid rgba(255, 255, 255, 0.07); 
+          border-radius: 16px; 
+          padding: 18px; 
+          margin-bottom: 14px; 
+          transition: all 0.2s ease; 
+        } 
+        .booking-premium-card:hover { 
+          border-color: rgba(255, 90, 0, 0.35); 
+          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4); 
+        } 
 
-        .car-thumb-frame {
-          width: 100px;
-          height: 68px;
-          border-radius: 10px;
-          overflow: hidden;
-          background: #000000;
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          flex-shrink: 0;
-        }
-        .car-thumb-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
+        .car-thumb-frame { 
+          width: 100px; 
+          height: 68px; 
+          border-radius: 10px; 
+          overflow: hidden; 
+          background: #000000; 
+          border: 1px solid rgba(255, 255, 255, 0.1); 
+          flex-shrink: 0; 
+        } 
+        .car-thumb-img { 
+          width: 100%; 
+          height: 100%; 
+          object-fit: cover; 
+        } 
 
-        .progress-track {
-          width: 100%;
-          height: 6px;
-          background: rgba(255, 255, 255, 0.08);
-          border-radius: 999px;
-          overflow: hidden;
-          margin: 8px 0;
-        }
-        .progress-fill {
-          height: 100%;
-          background: linear-gradient(90deg, #ff5a00 0%, #22c55e 100%);
-          border-radius: 999px;
-          transition: width 0.4s ease;
-        }
+        .progress-track { 
+          width: 100%; 
+          height: 6px; 
+          background: rgba(255, 255, 255, 0.08); 
+          border-radius: 999px; 
+          overflow: hidden; 
+          margin: 8px 0; 
+        } 
+        .progress-fill { 
+          height: 100%; 
+          background: linear-gradient(90deg, #ff5a00 0%, #22c55e 100%); 
+          border-radius: 999px; 
+          transition: width 0.4s ease; 
+        } 
 
-        .cta-orange-btn {
-          background: #ff5a00;
-          color: #ffffff;
-          border: none;
-          padding: 11px 22px;
-          border-radius: 10px;
-          font-weight: 800;
-          font-size: 13px;
-          cursor: pointer;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          transition: all 0.2s ease;
-        }
-        .cta-orange-btn:hover {
-          background: #ff7722;
-          transform: translateY(-2px);
-          box-shadow: 0 6px 18px rgba(255, 90, 0, 0.35);
-        }
+        .cta-orange-btn { 
+          background: #ff5a00; 
+          color: #ffffff; 
+          border: none; 
+          padding: 11px 22px; 
+          border-radius: 10px; 
+          font-weight: 800; 
+          font-size: 13px; 
+          cursor: pointer; 
+          text-transform: uppercase; 
+          letter-spacing: 0.5px; 
+          display: inline-flex; 
+          align-items: center; 
+          gap: 8px; 
+          transition: all 0.2s ease; 
+        } 
+        .cta-orange-btn:hover { 
+          background: #ff7722; 
+          transform: translateY(-2px); 
+          box-shadow: 0 6px 18px rgba(255, 90, 0, 0.35); 
+        } 
 
-        .rentals-filter-bar {
-          display: flex;
-          gap: 10px;
-          margin-bottom: 24px;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-          padding-bottom: 12px;
-          overflow-x: auto;
-        }
-        .filter-tab-btn {
-          background: #16161a;
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          color: #a1a1aa;
-          padding: 8px 16px;
-          border-radius: 20px;
-          font-size: 12.5px;
-          font-weight: 800;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          white-space: nowrap;
-        }
-        .filter-tab-btn:hover {
-          color: #ffffff;
-          border-color: #ff5a00;
-        }
-        .filter-tab-btn.active {
-          background: #ff5a00;
-          color: #ffffff;
-          border-color: #ff5a00;
-          box-shadow: 0 4px 12px rgba(255, 90, 0, 0.35);
-        }
-      `}</style>
+        .rentals-filter-bar { 
+          display: flex; 
+          gap: 10px; 
+          margin-bottom: 24px; 
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08); 
+          padding-bottom: 12px; 
+          overflow-x: auto; 
+        } 
+        .filter-tab-btn { 
+          background: #16161a; 
+          border: 1px solid rgba(255, 255, 255, 0.08); 
+          color: #a1a1aa; 
+          padding: 8px 16px; 
+          border-radius: 20px; 
+          font-size: 12.5px; 
+          font-weight: 800; 
+          cursor: pointer; 
+          transition: all 0.2s ease; 
+          display: flex; 
+          align-items: center; 
+          gap: 6px; 
+          white-space: nowrap; 
+        } 
+        .filter-tab-btn:hover { 
+          color: #ffffff; 
+          border-color: #ff5a00; 
+        } 
+        .filter-tab-btn.active { 
+          background: #ff5a00; 
+          color: #ffffff; 
+          border-color: #ff5a00; 
+          box-shadow: 0 4px 12px rgba(255, 90, 0, 0.35); 
+        } 
+      `}</style> 
 
-      {/* DASHBOARD LAYOUT GRID */}
-      <div className="customer-dashboard-layout" style={{ display: 'grid', gridTemplateColumns: '290px 1fr', gap: '28px' }}>
+      {/* DASHBOARD LAYOUT GRID */} 
+      <div className="customer-dashboard-layout" style={{ display: 'grid', gridTemplateColumns: '290px 1fr', gap: '28px' }}> 
         
-        {/* LEFT COLUMN: SIDEBAR */}
-        <div>
-          <div className="dashboard-sidebar-card">
+        {/* LEFT COLUMN: SIDEBAR */} 
+        <div> 
+          <div className="dashboard-sidebar-card"> 
             
-            {/* USER PROFILE HEADER */}
-            <div className="navbar-avatar-box">
-              <img src={avatarUrl} alt="User Avatar" className="navbar-avatar" />
-              <div>
-                <div style={{ fontSize: '15px', fontWeight: '900', color: '#ffffff' }}>
-                  {firstName} {lastName}
-                </div>
-                <div style={{ fontSize: '11px', fontWeight: '800', color: membershipTier.textColor, textTransform: 'uppercase' }}>
-                  {membershipTier.title}
-                </div>
-              </div>
-            </div>
+            {/* USER PROFILE HEADER */} 
+            <div className="navbar-avatar-box"> 
+              <img src={avatarUrl} alt="User Avatar" className="navbar-avatar" /> 
+              <div> 
+                <div style={{ fontSize: '15px', fontWeight: '900', color: '#ffffff' }}> 
+                  {firstName} {lastName} 
+                </div> 
+                <div style={{ fontSize: '11px', fontWeight: '800', color: membershipTier.textColor, textTransform: 'uppercase' }}> 
+                  {membershipTier.title} 
+                </div> 
+              </div> 
+            </div> 
 
-            {/* SIDEBAR NAVIGATION */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '20px' }}>
-              <button 
-                className={`sidebar-menu-btn ${activeTab === 'overview' ? 'active' : ''}`}
-                onClick={() => setActiveTab('overview')}
-              >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <UserCheck size={17} /> Overview
-                </span>
-                <ChevronRight size={14} opacity={0.6} />
-              </button>
-              
-              <button 
-                className={`sidebar-menu-btn ${activeTab === 'rentals' ? 'active' : ''}`}
-                onClick={() => setActiveTab('rentals')}
-              >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Key size={17} /> My Rentals
-                </span>
-                <span style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: '10px', fontSize: '11px' }}>
-                  {bookings.length}
-                </span>
-              </button>
-            </div>
+            {/* SIDEBAR NAVIGATION */} 
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '20px' }}> 
+              <button  
+                className={`sidebar-menu-btn ${activeTab === 'overview' ? 'active' : ''}`} 
+                onClick={() => setActiveTab('overview')} 
+              > 
+                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}> 
+                  <UserCheck size={17} /> Overview 
+                </span> 
+                <ChevronRight size={14} opacity={0.6} /> 
+              </button> 
+                
+              <button  
+                className={`sidebar-menu-btn ${activeTab === 'rentals' ? 'active' : ''}`} 
+                onClick={() => setActiveTab('rentals')} 
+              > 
+                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}> 
+                  <Key size={17} /> My Rentals 
+                </span> 
+                <span style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: '10px', fontSize: '11px' }}> 
+                  {bookings.length} 
+                </span> 
+              </button> 
+            </div> 
 
-          </div>
-        </div>
+          </div> 
+        </div> 
 
-        {/* RIGHT COLUMN: MAIN DASHBOARD CONTENT */}
-        <div>
+        {/* RIGHT COLUMN: MAIN DASHBOARD CONTENT */} 
+        <div> 
           
-          {/* HEADER GREETING */}
-          <div style={{ marginBottom: '24px' }}>
-            <h1 style={{ fontSize: '30px', fontWeight: '900', margin: '0 0 4px 0', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              {getGreeting()}, <span style={{ color: '#ff5a00' }}>{firstName}</span>
-            </h1>
-            <p style={{ color: '#a1a1aa', fontSize: '13.5px', margin: 0 }}>
-              Welcome back to your luxury fleet portal.
-            </p>
-          </div>
+          {/* HEADER GREETING */} 
+          <div style={{ marginBottom: '24px' }}> 
+            <h1 style={{ fontSize: '30px', fontWeight: '900', margin: '0 0 4px 0', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '10px' }}> 
+              {getGreeting()}, <span style={{ color: '#ff5a00' }}>{firstName}</span> 
+            </h1> 
+            <p style={{ color: '#a1a1aa', fontSize: '13.5px', margin: 0 }}> 
+              Welcome back to your luxury fleet portal. 
+            </p> 
+          </div> 
 
-          {/* STATISTICS GRID */}
-          <div className="stats-grid-container">
-            <div className="stat-card-mini">
-              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Active Rentals</span>
-              <div style={{ fontSize: '26px', fontWeight: '900', margin: '4px 0', color: '#22c55e' }}>{activeRentalsCount}</div>
-              <span style={{ fontSize: '11px', color: '#71717a' }}>Currently on road</span>
-            </div>
+          {/* STATISTICS GRID */} 
+          <div className="stats-grid-container"> 
+            <div className="stat-card-mini"> 
+              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Active Rentals</span> 
+              <div style={{ fontSize: '26px', fontWeight: '900', margin: '4px 0', color: '#22c55e' }}>{activeRentalsCount}</div> 
+              <span style={{ fontSize: '11px', color: '#71717a' }}>Currently on road</span> 
+            </div> 
 
-            <div className="stat-card-mini">
-              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Total Spent</span>
-              <div style={{ fontSize: '26px', fontWeight: '900', margin: '4px 0', color: '#ff5a00' }}>${totalSpent.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              <span style={{ fontSize: '11px', color: '#71717a' }}>Lifetime total</span>
-            </div>
+            <div className="stat-card-mini"> 
+              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Total Spent</span> 
+              <div style={{ fontSize: '26px', fontWeight: '900', margin: '4px 0', color: '#ff5a00' }}>${totalSpent.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div> 
+              <span style={{ fontSize: '11px', color: '#71717a' }}>Lifetime total</span> 
+            </div> 
 
-            <div className="stat-card-mini">
-              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Reservations</span>
-              <div style={{ fontSize: '26px', fontWeight: '900', margin: '4px 0', color: '#ffffff' }}>{totalReservations}</div>
-              <span style={{ fontSize: '11px', color: '#a1a1aa' }}>
-                <span style={{ color: '#22c55e' }}>{completedCount} Done</span> • <span style={{ color: '#ef4444' }}>{cancelledCount} Canc.</span>
-              </span>
-            </div>
+            <div className="stat-card-mini"> 
+              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Reservations</span> 
+              <div style={{ fontSize: '26px', fontWeight: '900', margin: '4px 0', color: '#ffffff' }}>{totalReservations}</div> 
+              <span style={{ fontSize: '11px', color: '#a1a1aa' }}> 
+                <span style={{ color: '#22c55e' }}>{completedCount} Done</span> • <span style={{ color: '#ef4444' }}>{cancelledCount} Canc.</span> 
+              </span> 
+            </div> 
 
-            <div className="stat-card-mini">
-              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Fav. Brand / Avg</span>
-              <div style={{ fontSize: '20px', fontWeight: '900', margin: '6px 0', color: '#3b82f6', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {favoriteBrand}
-              </div>
-              <span style={{ fontSize: '11px', color: '#71717a' }}>
-                Avg: ${avgRentalCost.toFixed(0)} / rental
-              </span>
-            </div>
-          </div>
+            <div className="stat-card-mini"> 
+              <span style={{ fontSize: '11px', fontWeight: '800', color: '#a1a1aa', textTransform: 'uppercase' }}>Fav. Brand / Avg</span> 
+              <div style={{ fontSize: '20px', fontWeight: '900', margin: '6px 0', color: '#3b82f6', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}> 
+                {favoriteBrand} 
+              </div> 
+              <span style={{ fontSize: '11px', color: '#71717a' }}> 
+                Avg: ${avgRentalCost.toFixed(0)} / rental 
+              </span> 
+            </div> 
+          </div> 
 
-          {/* TAB 1: DASHBOARD OVERVIEW VIEW */}
-          {activeTab === 'overview' && (
-            <>
-              {/* MEMBERSHIP CARD */}
-              <div style={{ 
-                background: membershipTier.cardBg, 
-                border: `1px solid ${membershipTier.borderColor}`, 
-                borderRadius: '20px', 
-                padding: '24px 28px', 
-                marginBottom: '28px',
-                position: 'relative',
-                boxShadow: '0 12px 30px rgba(0,0,0,0.35)'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div>
-                    <span style={{ 
-                      fontSize: '11px', 
-                      fontWeight: '800', 
-                      background: membershipTier.badgeBg, 
-                      color: '#000000', 
-                      padding: '4px 10px', 
-                      borderRadius: '20px', 
-                      textTransform: 'uppercase', 
-                      letterSpacing: '1px' 
-                    }}>
-                      AUTOMATIC TIER CALCULATED
-                    </span>
-                    <h2 style={{ fontSize: '24px', fontWeight: '900', margin: '10px 0 6px 0', display: 'flex', alignItems: 'center', gap: '10px', color: membershipTier.textColor }}>
-                      <Crown size={24} /> {membershipTier.title}
-                    </h2>
-                    <p style={{ fontSize: '13px', color: '#a1a1aa', margin: '0 0 16px 0' }}>
-                      Based on your spending of <strong style={{ color: '#fff' }}>${totalSpent.toFixed(2)}</strong> across luxury reservations.
-                    </p>
-                  </div>
+          {/* TAB 1: DASHBOARD OVERVIEW VIEW */} 
+          {activeTab === 'overview' && ( 
+            <> 
+              {/* MEMBERSHIP CARD */} 
+              <div style={{  
+                background: membershipTier.cardBg,  
+                border: `1px solid ${membershipTier.borderColor}`,  
+                borderRadius: '20px',  
+                padding: '24px 28px',  
+                marginBottom: '28px', 
+                position: 'relative', 
+                boxShadow: '0 12px 30px rgba(0,0,0,0.35)' 
+              }}> 
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}> 
+                  <div> 
+                    <span style={{  
+                      fontSize: '11px',  
+                      fontWeight: '800',  
+                      background: membershipTier.badgeBg,  
+                      color: '#000000',  
+                      padding: '4px 10px',  
+                      borderRadius: '20px',  
+                      textTransform: 'uppercase',  
+                      letterSpacing: '1px'  
+                    }}> 
+                      AUTOMATIC TIER CALCULATED 
+                    </span> 
+                    <h2 style={{ fontSize: '24px', fontWeight: '900', margin: '10px 0 6px 0', display: 'flex', alignItems: 'center', gap: '10px', color: membershipTier.textColor }}> 
+                      <Crown size={24} /> {membershipTier.title} 
+                    </h2> 
+                    <p style={{ fontSize: '13px', color: '#a1a1aa', margin: '0 0 16px 0' }}> 
+                      Based on your spending of <strong style={{ color: '#fff' }}>${totalSpent.toFixed(2)}</strong> across luxury reservations. 
+                    </p> 
+                  </div> 
 
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '11px', color: '#a1a1aa', fontWeight: '700', textTransform: 'uppercase' }}>Loyalty Points</div>
-                    <div style={{ fontSize: '26px', fontWeight: '900', color: '#22c55e' }}>{Math.floor(totalSpent / 10)} pts</div>
-                  </div>
-                </div>
+                  <div style={{ textAlign: 'right' }}> 
+                    <div style={{ fontSize: '11px', color: '#a1a1aa', fontWeight: '700', textTransform: 'uppercase' }}>Loyalty Points</div> 
+                    <div style={{ fontSize: '26px', fontWeight: '900', color: '#22c55e' }}>{Math.floor(totalSpent / 10)} pts</div> 
+                  </div> 
+                </div> 
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)', color: '#d4d4d8', fontSize: '12.5px', fontWeight: '600' }}>
-                  {membershipTier.perks.map((perk, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <CheckCircle2 size={16} color="#22c55e" /> {perk}
-                    </div>
-                  ))}
-                </div>
-              </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)', color: '#d4d4d8', fontSize: '12.5px', fontWeight: '600' }}> 
+                  {membershipTier.perks.map((perk, idx) => ( 
+                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}> 
+                      <CheckCircle2 size={16} color="#22c55e" /> {perk} 
+                    </div> 
+                  ))} 
+                </div> 
+              </div> 
 
-              {/* UPCOMING RESERVATIONS */}
-              <div style={{ background: '#0f0f12', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '20px', padding: '26px', marginBottom: '28px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                  <h3 style={{ fontSize: '17px', fontWeight: '900', margin: 0, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Calendar size={18} color="#ff5a00" /> Upcoming & Active Reservations
-                  </h3>
-                  
-                  <button 
-                    onClick={() => setActiveTab('rentals')}
-                    style={{ background: 'none', border: 'none', color: '#ff5a00', fontWeight: '800', fontSize: '12.5px', cursor: 'pointer', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '6px' }}
-                  >
-                    View All ({sortedBookings.length}) <ArrowRight size={14} />
-                  </button>
-                </div>
+              {/* UPCOMING RESERVATIONS */} 
+              <div style={{ background: '#0f0f12', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '20px', padding: '26px', marginBottom: '28px' }}> 
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}> 
+                  <h3 style={{ fontSize: '17px', fontWeight: '900', margin: 0, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '8px' }}> 
+                    <Calendar size={18} color="#ff5a00" /> Upcoming & Active Reservations 
+                  </h3> 
+                    
+                  <button  
+                    onClick={() => setActiveTab('rentals')} 
+                    style={{ background: 'none', border: 'none', color: '#ff5a00', fontWeight: '800', fontSize: '12.5px', cursor: 'pointer', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '6px' }} 
+                  > 
+                    View All ({sortedBookings.length}) <ArrowRight size={14} /> 
+                  </button> 
+                </div> 
 
-                {upcomingBookings.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '36px 0', background: '#141417', borderRadius: '14px', border: '1px dashed rgba(255, 255, 255, 0.08)' }}>
-                    <p style={{ color: '#a1a1aa', fontSize: '14px', fontWeight: '600', margin: 0 }}>
-                      No active or upcoming reservations found in your account.
-                    </p>
-                  </div>
-                ) : (
-                  <div>
-                    {upcomingBookings.slice(0, 3).map((booking, idx) => {
-                      const statusInfo = getStatusBadge(booking.status);
-                      const bookingId = getBookingId(booking);
-                      const progress = calculateRentalProgress(booking.startDate, booking.endDate);
-                      const isActive = (booking.status || '').toLowerCase() === 'approved' || (booking.status || '').toLowerCase() === 'active';
-                      const canCancel = (booking.status || '').toLowerCase() !== 'completed' && (booking.status || '').toLowerCase() !== 'cancelled';
+                {upcomingBookings.length === 0 ? ( 
+                  <div style={{ textAlign: 'center', padding: '36px 0', background: '#141417', borderRadius: '14px', border: '1px dashed rgba(255, 255, 255, 0.08)' }}> 
+                    <p style={{ color: '#a1a1aa', fontSize: '14px', fontWeight: '600', margin: 0 }}> 
+                      No active or upcoming reservations found in your account. 
+                    </p> 
+                  </div> 
+                ) : ( 
+                  <div> 
+                    {upcomingBookings.slice(0, 3).map((booking, idx) => { 
+                      const statusInfo = getStatusBadge(booking.status); 
+                      const bookingId = getBookingId(booking); 
+                      const progress = calculateRentalProgress(booking.startDate, booking.endDate); 
+                      const isActive = (booking.status || '').toLowerCase() === 'approved' || (booking.status || '').toLowerCase() === 'active'; 
+                      const canCancel = (booking.status || '').toLowerCase() !== 'completed' && (booking.status || '').toLowerCase() !== 'cancelled'; 
 
-                      return (
-                        <div key={booking.id || idx} className="booking-premium-card">
-                          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                            <div className="car-thumb-frame">
-                              <img src={getVehicleImage(booking)} alt="Vehicle" className="car-thumb-img" />
-                            </div>
+                      return ( 
+                        <div key={booking.id || idx} className="booking-premium-card"> 
+                          <div style={{ display: 'flex', gap: '16px', alignItems: 'center', width: '100%' }}> 
+                            <div className="car-thumb-frame"> 
+                              <img src={getVehicleImage(booking)} alt="Vehicle" className="car-thumb-img" /> 
+                            </div> 
 
-                            <div style={{ flex: 1 }}>
-                              <div style={{ fontSize: '11px', color: '#a1a1aa', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                Reservation #{bookingId}
-                              </div>
+                            <div style={{ flex: 1, minWidth: 0 }}> 
+                              <div style={{ fontSize: '11px', color: '#ff5a00', fontWeight: '800', textTransform: 'uppercase' }}> 
+                                Reservation #{bookingId} 
+                              </div> 
 
-                              <div style={{ fontWeight: '900', fontSize: '17px', color: '#ffffff', margin: '2px 0 6px 0' }}>
-                                {getVehicleName(booking)}
-                              </div>
-                              
-                              <div style={{ fontSize: '12.5px', color: '#a1a1aa', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Calendar size={13} color="#ff5a00" />
-                                <span style={{ fontWeight: '600', color: '#e4e4e7' }}>{new Date(booking.startDate).toLocaleDateString()}</span>
-                                <ArrowRightLeft size={11} color="#ff5a00" />
-                                <span style={{ fontWeight: '600', color: '#e4e4e7' }}>{new Date(booking.endDate).toLocaleDateString()}</span>
-                              </div>
-                            </div>
+                              <div style={{ fontWeight: '900', fontSize: '18px', color: '#ffffff', margin: '2px 0 6px 0' }}> 
+                                {getVehicleName(booking)} 
+                              </div> 
+                                
+                              {/* AUTO SIZING & EXPANDED PADDING FOR FULL YEARS */} 
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}> 
+                                <div style={{ background: '#1c1c22', padding: '6px 16px', borderRadius: '6px', fontSize: '11px', fontWeight: '700', color: '#e4e4e7', border: '1px solid rgba(255,255,255,0.06)', whiteSpace: 'nowrap', width: 'max-content', display: 'inline-flex', alignItems: 'center', gap: '6px' }}> 
+                                  <Calendar size={13} color="#ff5a00" style={{ flexShrink: 0 }} />
+                                  {new Date(booking.startDate).toLocaleDateString()} 
+                                </div> 
+                                
+                                <div style={{ background: '#1c1c22', padding: '6px 8px', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(255,255,255,0.06)', flexShrink: 0 }}> 
+                                  <ArrowRightLeft size={12} color="#ff5a00" /> 
+                                </div> 
 
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                              <span style={{ 
-                                padding: '6px 14px', 
-                                borderRadius: '20px', 
-                                fontSize: '11px', 
-                                fontWeight: '800', 
-                                textTransform: 'uppercase',
-                                background: statusInfo.bg,
-                                color: statusInfo.color,
-                                border: `1px solid ${statusInfo.border}`,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px'
-                              }}>
-                                <span>{statusInfo.icon}</span> {statusInfo.label}
-                              </span>
+                                <div style={{ background: '#1c1c22', padding: '6px 16px', borderRadius: '6px', fontSize: '11px', fontWeight: '700', color: '#e4e4e7', border: '1px solid rgba(255,255,255,0.06)', whiteSpace: 'nowrap', width: 'max-content', display: 'inline-flex', alignItems: 'center', gap: '6px' }}> 
+                                  <Calendar size={13} color="#ff5a00" style={{ flexShrink: 0 }} />
+                                  {new Date(booking.endDate).toLocaleDateString()} 
+                                </div> 
+                              </div> 
+                            </div> 
 
-                              {canCancel && (
-                                <button
-                                  onClick={() => handleCancelBooking(booking.id || booking.Id)}
-                                  style={{
-                                    background: 'rgba(239, 68, 68, 0.12)',
-                                    border: '1px solid rgba(239, 68, 68, 0.3)',
-                                    color: '#ef4444',
-                                    padding: '8px 14px',
-                                    borderRadius: '8px',
-                                    fontWeight: '800',
-                                    fontSize: '12px',
-                                    cursor: 'pointer',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px'
-                                  }}
-                                >
-                                  <XCircle size={14} /> Cancel Booking
-                                </button>
-                              )}
-                            </div>
-                          </div>
+                            {/* RIGHT ALIGNED CONTROLS AND PRICE */} 
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px', marginLeft: 'auto' }}> 
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}> 
+                                <span style={{  
+                                  padding: '6px 14px',  
+                                  borderRadius: '20px',  
+                                  fontSize: '11px',  
+                                  fontWeight: '800',  
+                                  textTransform: 'uppercase', 
+                                  background: statusInfo.bg, 
+                                  color: statusInfo.color, 
+                                  border: `1px solid ${statusInfo.border}`, 
+                                  display: 'inline-flex', 
+                                  alignItems: 'center', 
+                                  gap: '6px' 
+                                }}> 
+                                  <span>{statusInfo.icon}</span> {statusInfo.label} 
+                                </span> 
 
-                          {isActive && (
-                            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#a1a1aa', fontWeight: '700' }}>
-                                <span>Pickup</span>
-                                <span style={{ color: '#22c55e' }}>{progress.statusText}</span>
-                                <span>Return</span>
+                                {canCancel && ( 
+                                  <button 
+                                    onClick={() => handleCancelBooking(booking.id || booking.Id)} 
+                                    style={{ 
+                                      background: 'rgba(239, 68, 68, 0.12)', 
+                                      border: '1px solid rgba(239, 68, 68, 0.3)', 
+                                      color: '#ef4444', 
+                                      padding: '8px 14px', 
+                                      borderRadius: '8px', 
+                                      fontWeight: '800', 
+                                      fontSize: '12px', 
+                                      cursor: 'pointer', 
+                                      display: 'inline-flex', 
+                                      alignItems: 'center', 
+                                      gap: '6px' 
+                                    }} 
+                                  > 
+                                    <XCircle size={14} /> Cancel Booking 
+                                  </button> 
+                                )} 
+                              </div> 
+
+                              {booking.totalCost && ( 
+                                <div style={{ fontWeight: '900', color: '#22c55e', fontSize: '17px', whiteSpace: 'nowrap' }}> 
+                                  ${booking.totalCost.toFixed(2)} 
+                                </div> 
+                              )} 
+                            </div> 
+                          </div> 
+
+                          {isActive && ( 
+                            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.05)' }}> 
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#a1a1aa' }}>
+                                <span>{progress.statusText}</span>
+                                <span>{progress.percent}% Completed</span>
                               </div>
                               <div className="progress-track">
-                                <div className="progress-fill" style={{ width: `${progress.percent}%` }} />
+                                <div className="progress-fill" style={{ width: `${progress.percent}%` }}></div>
                               </div>
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+                          )} 
+                        </div> 
+                      ); 
+                    })} 
+                  </div> 
+                )} 
+              </div> 
+            </> 
+          )} 
 
-              {/* COMPLETED RENTALS QUICK SECTION */}
-              {completedBookings.length > 0 && (
-                <div style={{ background: '#0f0f12', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '20px', padding: '26px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: '900', margin: '0 0 16px 0', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '8px', color: '#a1a1aa' }}>
-                    <CheckCircle2 size={18} color="#22c55e" /> Recent Completed Drives
-                  </h3>
+          {/* TAB 2: MY RENTALS ALL LIST VIEW */} 
+          {activeTab === 'rentals' && ( 
+            <div style={{ background: '#0f0f12', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '20px', padding: '26px' }}> 
+              <div className="rentals-filter-bar"> 
+                {['all', 'upcoming', 'active', 'completed', 'cancelled'].map(filterKey => ( 
+                  <button 
+                    key={filterKey} 
+                    className={`filter-tab-btn ${rentalsFilter === filterKey ? 'active' : ''}`} 
+                    onClick={() => setRentalsFilter(filterKey)} 
+                  > 
+                    {filterKey.charAt(0).toUpperCase() + filterKey.slice(1)} 
+                  </button> 
+                ))} 
+              </div> 
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '14px' }}>
-                    {completedBookings.slice(0, 2).map((b, idx) => (
-                      <div key={b.id || idx} style={{ background: '#141418', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '12px', padding: '14px', display: 'flex', gap: '12px', alignItems: 'center' }}>
-                        <img src={getVehicleImage(b)} alt="Car" style={{ width: '60px', height: '42px', borderRadius: '6px', objectFit: 'cover' }} />
-                        <div>
-                          <div style={{ fontSize: '11px', color: '#71717a' }}>Reservation #{getBookingId(b)}</div>
-                          <div style={{ fontSize: '14px', fontWeight: '800', color: '#fff' }}>{getVehicleName(b)}</div>
-                          <div style={{ fontSize: '11px', color: '#22c55e', fontWeight: '700' }}>Completed</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
+              {filteredBookings.length === 0 ? ( 
+                <div style={{ textAlign: 'center', padding: '40px 0', color: '#a1a1aa' }}> 
+                  No bookings matching current filter parameters. 
+                </div> 
+              ) : ( 
+                filteredBookings.map((booking, idx) => { 
+                  const statusInfo = getStatusBadge(booking.status); 
+                  const bookingId = getBookingId(booking); 
 
-          {/* TAB 2: MY RENTALS VIEW */}
-          {activeTab === 'rentals' && (
-            <div style={{ background: '#0f0f12', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '20px', padding: '28px' }}>
-              <div style={{ marginBottom: '20px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '900', margin: 0, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Key size={22} color="#ff5a00" /> My Rentals History
-                </h2>
-              </div>
+                  return ( 
+                    <div key={booking.id || idx} className="booking-premium-card"> 
+                      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}> 
+                        <div className="car-thumb-frame"> 
+                          <img src={getVehicleImage(booking)} alt="Vehicle" className="car-thumb-img" /> 
+                        </div> 
 
-              {/* STATUS SUB-FILTER TABS */}
-              <div className="rentals-filter-bar">
-                <button 
-                  className={`filter-tab-btn ${rentalsFilter === 'all' ? 'active' : ''}`}
-                  onClick={() => setRentalsFilter('all')}
-                >
-                  All ({sortedBookings.length})
-                </button>
-                <button 
-                  className={`filter-tab-btn ${rentalsFilter === 'upcoming' ? 'active' : ''}`}
-                  onClick={() => setRentalsFilter('upcoming')}
-                >
-                  Pending ({sortedBookings.filter(b => (b.status || 'Pending').toLowerCase() === 'pending').length})
-                </button>
-                <button 
-                  className={`filter-tab-btn ${rentalsFilter === 'active' ? 'active' : ''}`}
-                  onClick={() => setRentalsFilter('active')}
-                >
-                  Active ({sortedBookings.filter(b => (b.status || '').toLowerCase() === 'approved' || (b.status || '').toLowerCase() === 'active').length})
-                </button>
-                <button 
-                  className={`filter-tab-btn ${rentalsFilter === 'completed' ? 'active' : ''}`}
-                  onClick={() => setRentalsFilter('completed')}
-                >
-                  Completed ({completedBookings.length})
-                </button>
-                <button 
-                  className={`filter-tab-btn ${rentalsFilter === 'cancelled' ? 'active' : ''}`}
-                  onClick={() => setRentalsFilter('cancelled')}
-                >
-                  Cancelled ({cancelledBookings.length})
-                </button>
-              </div>
+                        <div style={{ flex: 1, minWidth: 0 }}> 
+                          <div style={{ fontSize: '11px', color: '#ff5a00', fontWeight: '800' }}>#{bookingId}</div> 
+                          <div style={{ fontWeight: '900', fontSize: '17px', color: '#fff' }}>{getVehicleName(booking)}</div> 
+                          <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}> 
+                            <span style={{ background: '#1c1c22', padding: '4px 12px', borderRadius: '6px', fontSize: '11px', width: 'max-content', whiteSpace: 'nowrap' }}> 
+                              {new Date(booking.startDate).toLocaleDateString()} - {new Date(booking.endDate).toLocaleDateString()} 
+                            </span> 
+                          </div> 
+                        </div> 
 
-              {/* RENTALS LISTING */}
-              {filteredBookings.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '48px 0', background: '#141417', borderRadius: '16px' }}>
-                  <p style={{ color: '#a1a1aa', fontSize: '15px', fontWeight: '600', marginBottom: '18px' }}>
-                    No bookings found under "{rentalsFilter.toUpperCase()}".
-                  </p>
-                  <button className="cta-orange-btn" onClick={() => setRentalsFilter('all')}>
-                    Reset Filter
-                  </button>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {filteredBookings.map((booking, idx) => {
-                    const statusStr = (booking.status || 'Pending').toLowerCase();
-                    const statusInfo = getStatusBadge(booking.status);
-                    const bookingId = getBookingId(booking);
-                    const canCancel = statusStr !== 'completed' && statusStr !== 'cancelled';
+                        <div style={{ textAlign: 'right' }}> 
+                          <span style={{ padding: '4px 10px', borderRadius: '20px', fontSize: '11px', background: statusInfo.bg, color: statusInfo.color }}> 
+                            {statusInfo.label} 
+                          </span> 
+                          {booking.totalCost && ( 
+                            <div style={{ fontWeight: '900', color: '#22c55e', marginTop: '6px' }}> 
+                              ${booking.totalCost.toFixed(2)} 
+                            </div> 
+                          )} 
+                        </div> 
+                      </div> 
+                    </div> 
+                  ); 
+                }) 
+              )} 
+            </div> 
+          )} 
 
-                    return (
-                      <div key={booking.id || idx} className="booking-premium-card">
-                        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                          <div className="car-thumb-frame">
-                            <img src={getVehicleImage(booking)} alt="Car" className="car-thumb-img" />
-                          </div>
-
-                          <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: '11px', color: '#ff5a00', fontWeight: '800', textTransform: 'uppercase' }}>
-                              Reservation #{bookingId}
-                            </div>
-
-                            <div style={{ fontWeight: '900', fontSize: '18px', color: '#ffffff', margin: '2px 0 6px 0' }}>
-                              {getVehicleName(booking)}
-                            </div>
-                            
-                            <div style={{ fontSize: '13px', color: '#a1a1aa', display: 'flex', gap: '12px', alignItems: 'center' }}>
-                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#1c1c22', padding: '4px 10px', borderRadius: '6px' }}>
-                                <Calendar size={13} color="#ff5a00" />
-                                <span style={{ fontWeight: '600', color: '#e4e4e7' }}>{new Date(booking.startDate).toLocaleDateString()}</span>
-                                <ArrowRightLeft size={11} color="#ff5a00" />
-                                <span style={{ fontWeight: '600', color: '#e4e4e7' }}>{new Date(booking.endDate).toLocaleDateString()}</span>
-                              </div>
-
-                              {booking.totalCost && (
-                                <div style={{ fontWeight: '900', color: '#22c55e', fontSize: '14px' }}>
-                                  ${booking.totalCost.toFixed(2)}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <span style={{ 
-                              padding: '6px 14px', 
-                              borderRadius: '20px', 
-                              fontSize: '11px', 
-                              fontWeight: '800', 
-                              textTransform: 'uppercase',
-                              background: statusInfo.bg,
-                              color: statusInfo.color,
-                              border: `1px solid ${statusInfo.border}`,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px'
-                            }}>
-                              <span>{statusInfo.icon}</span> {statusInfo.label}
-                            </span>
-
-                            {canCancel && (
-                              <button
-                                onClick={() => handleCancelBooking(booking.id || booking.Id)}
-                                style={{
-                                  background: 'rgba(239, 68, 68, 0.12)',
-                                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                                  color: '#ef4444',
-                                  padding: '8px 14px',
-                                  borderRadius: '8px',
-                                  fontWeight: '800',
-                                  fontSize: '12px',
-                                  cursor: 'pointer',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '6px'
-                                }}
-                              >
-                                <XCircle size={14} /> Cancel Booking
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
-        </div>
-
-      </div>
-    </div>
-  );
+        </div> 
+      </div> 
+    </div> 
+  ); 
 }

@@ -31,7 +31,7 @@ function CustomSelect({ value, onChange, options, icon: Icon, placeholder = 'Sel
   }, []);
 
   return (
-    <div ref={dropdownRef} style={{ position: 'relative', minWidth: '160px' }}>
+    <div ref={dropdownRef} style={{ position: 'relative', minWidth: '160px', flex: '1 1 auto' }}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -60,7 +60,7 @@ function CustomSelect({ value, onChange, options, icon: Icon, placeholder = 'Sel
             {selectedOption ? selectedOption.label : placeholder}
           </span>
         </div>
-        <ChevronDown size={14} color="#71717A" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+        <ChevronDown size={14} color="#71717A" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }} />
       </button>
 
       {isOpen && (
@@ -196,7 +196,6 @@ export default function FleetTab() {
   useEffect(() => {
     fetchVehicles();
 
-    // Event Listener for external booking status changes
     const handleFleetUpdate = (event) => {
       if (event?.detail?.vehicleId && event?.detail?.newStatus !== undefined) {
         setCarsList(prev => prev.map(c => 
@@ -469,9 +468,9 @@ export default function FleetTab() {
   const renderStatusPill = (status) => {
     switch (status) {
       case 0: return <span style={styles.pillAvailable}>Available</span>;
-      case 1: return <span style={styles.pillRented}> Booked</span>;
-      case 2: return <span style={styles.pillMaintenance}> Maintenance</span>;
-      default: return <span style={styles.pillAvailable}> Available</span>;
+      case 1: return <span style={styles.pillRented}>Booked</span>;
+      case 2: return <span style={styles.pillMaintenance}>Maintenance</span>;
+      default: return <span style={styles.pillAvailable}>Available</span>;
     }
   };
 
@@ -485,36 +484,6 @@ export default function FleetTab() {
       reader.readAsDataURL(file);
     }
   };
-  const handleDeleteWithSwal = async (carId, onDeleteConfirm) => {
-  const result = await Swal.fire({
-    title: 'Drop Vehicle Record?',
-    text: 'This action will permanently delete the vehicle from the database.',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#ff5a00',
-    cancelButtonColor: '#27272a',
-    confirmButtonText: 'Yes, Delete',
-    cancelButtonText: 'Cancel',
-    background: '#141417',
-    color: '#ffffff'
-  });
-
-  if (result.isConfirmed) {
-    await onDeleteConfirm(carId);
-    Swal.fire({
-      title: 'Deleted!',
-      text: 'Vehicle record has been removed.',
-      icon: 'success',
-      toast: true,
-      position: 'top-end',
-      timer: 3000,
-      showConfirmButton: false,
-      background: '#141417',
-      color: '#ffffff',
-      iconColor: '#ff5a00'
-    });
-  }
-};
 
   return (
     <div style={styles.container}>
@@ -549,10 +518,10 @@ export default function FleetTab() {
         </div>
       </div>
 
-      {/* TOOLBAR WITH CUSTOM DROPDOWNS */}
+      {/* TOOLBAR */}
       <div style={styles.toolbar}>
         <div style={styles.searchBox}>
-          <Search size={16} color="#71717A" />
+          <Search size={16} color="#71717A" style={{ flexShrink: 0 }} />
           <input
             type="text"
             placeholder="Search Make, Model, Plate..."
@@ -562,22 +531,19 @@ export default function FleetTab() {
           />
         </div>
 
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-          
-          {/* Custom Status Dropdown */}
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', flex: '1 1 auto' }}>
           <CustomSelect
             icon={Filter}
             value={statusFilter}
             onChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}
             options={[
               { value: 'ALL', label: 'All Statuses' },
-              { value: '0', label: ' Available' },
-              { value: '1', label: ' Booked' },
-              { value: '2', label: ' Maintenance' }
+              { value: '0', label: 'Available' },
+              { value: '1', label: 'Booked' },
+              { value: '2', label: 'Maintenance' }
             ]}
           />
 
-          {/* Custom Sort Dropdown */}
           <CustomSelect
             icon={ArrowUpDown}
             value={sortBy}
@@ -654,7 +620,7 @@ export default function FleetTab() {
                       </div>
                     </td>
                     <td style={styles.td}>
-                      <div style={{ fontWeight: '700', color: '#FFF', fontSize: '14px' }}>{car.make} {car.model}</div>
+                      <div style={{ fontWeight: '700', color: '#FFF', fontSize: '14px', whitespace: 'nowrap' }}>{car.make} {car.model}</div>
                       <div style={{ color: '#71717A', fontSize: '12px', marginTop: '2px' }}>{car.year}</div>
                     </td>
                     <td style={styles.td}><span style={styles.plateBadge}>{car.plateNumber}</span></td>
@@ -910,7 +876,7 @@ export default function FleetTab() {
                       }}
                       onClick={() => setCarForm({ ...carForm, status: 0 })}
                     >
-                       Available
+                      Available
                     </button>
                     <button
                       type="button"
@@ -920,7 +886,7 @@ export default function FleetTab() {
                       }}
                       onClick={() => setCarForm({ ...carForm, status: 1 })}
                     >
-                       Booked
+                      Booked
                     </button>
                     <button
                       type="button"
@@ -930,7 +896,7 @@ export default function FleetTab() {
                       }}
                       onClick={() => setCarForm({ ...carForm, status: 2 })}
                     >
-                       Maint.
+                      Maint.
                     </button>
                   </div>
                 </div>
@@ -1033,31 +999,31 @@ const styles = {
   statNumber: { fontSize: '28px', fontWeight: '800', color: '#FFF', marginBottom: '4px' },
   statTrend: { fontSize: '11px', color: '#71717A', display: 'flex', alignItems: 'center', gap: '4px' },
   toolbar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' },
-  searchBox: { display: 'flex', alignItems: 'center', gap: '10px', background: '#18181C', border: '1px solid #2A2A2F', borderRadius: '10px', padding: '10px 14px', flex: '1', minWidth: '240px' },
+  searchBox: { display: 'flex', alignItems: 'center', gap: '10px', background: '#18181C', border: '1px solid #2A2A2F', borderRadius: '10px', padding: '10px 14px', flex: '1 1 240px' },
   searchInput: { background: 'transparent', border: 'none', color: '#FFF', outline: 'none', width: '100%', fontSize: '13px' },
-  refreshBtn: { background: '#18181C', border: '1px solid #2A2A2F', color: '#A1A1AA', height: '40px', width: '40px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
-  primaryBtn: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '10px 20px', background: 'linear-gradient(135deg, #FF6A00 0%, #FF7E1D 100%)', color: '#FFF', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' },
+  refreshBtn: { background: '#18181C', border: '1px solid #2A2A2F', color: '#A1A1AA', height: '40px', width: '40px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 },
+  primaryBtn: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '10px 20px', background: 'linear-gradient(135deg, #FF6A00 0%, #FF7E1D 100%)', color: '#FFF', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap' },
   loadingState: { padding: '60px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' },
-  tableWrapper: { overflowX: 'auto', borderRadius: '12px', border: '1px solid #2A2A2F' },
-  table: { width: '100%', borderCollapse: 'collapse', textAlign: 'left', background: '#18181C' },
+  tableWrapper: { overflowX: 'auto', borderRadius: '12px', border: '1px solid #2A2A2F', WebkitOverflowScrolling: 'touch' },
+  table: { width: '100%', borderCollapse: 'collapse', textAlign: 'left', background: '#18181C', minWidth: '650px' },
   tableHeaderRow: { borderBottom: '1px solid #2A2A2F', background: '#121215' },
-  th: { padding: '14px 16px', color: '#A1A1AA', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' },
+  th: { padding: '14px 16px', color: '#A1A1AA', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', whiteSpace: 'nowrap' },
   tr: { borderBottom: '1px solid #2A2A2F' },
-  td: { padding: '14px 16px', verticalAlign: 'middle' },
+  td: { padding: '14px 16px', verticalAlign: 'middle', whiteSpace: 'nowrap' },
   carImg: { width: '52px', height: '38px', borderRadius: '6px', objectFit: 'cover', border: '1px solid #2A2A2F' },
-  imageOverlayBtn: { position: 'absolute', bottom: '-4px', right: '-4px', background: '#FF6A00', border: 'none', borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', cursor: 'pointer' },
-  plateBadge: { background: '#000', padding: '4px 10px', borderRadius: '6px', border: '1px solid #3A3A40', fontFamily: 'monospace', fontWeight: '700', fontSize: '12px' },
-  pillAvailable: { background: 'rgba(34, 197, 94, 0.1)', color: '#22C55E', border: '1px solid rgba(34, 197, 94, 0.2)', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '700' },
-  pillRented: { background: 'rgba(59, 130, 246, 0.1)', color: '#3B82F6', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '700' },
-  pillMaintenance: { background: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.2)', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '700' },
-  actionGroup: { display: 'inline-flex', gap: '6px' },
-  iconBtn: { background: '#121215', border: '1px solid #2A2A2F', color: '#A1A1AA', width: '32px', height: '32px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+  imageOverlayBtn: { position: 'absolute', bottom: '-4px', right: '-4px', background: '#FF6A00', border: 'none', borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', cursor: 'pointer' ,minWidth: '18px',minHeight: '18px',padding: 0,boxSizing: 'border-box'},
+  plateBadge: { background: '#000', padding: '4px 10px', borderRadius: '6px', border: '1px solid #3A3A40', fontFamily: 'monospace', fontWeight: '700', fontSize: '12px', display: 'inline-block', whiteSpace: 'nowrap' },
+  pillAvailable: { background: 'rgba(34, 197, 94, 0.1)', color: '#22C55E', border: '1px solid rgba(34, 197, 94, 0.2)', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', display: 'inline-block', whiteSpace: 'nowrap' },
+  pillRented: { background: 'rgba(59, 130, 246, 0.1)', color: '#3B82F6', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', display: 'inline-block', whiteSpace: 'nowrap' },
+  pillMaintenance: { background: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.2)', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', display: 'inline-block', whiteSpace: 'nowrap' },
+  actionGroup: { display: 'inline-flex', gap: '6px', flexWrap: 'nowrap' },
+  iconBtn: { background: '#121215', border: '1px solid #2A2A2F', color: '#A1A1AA', width: '32px', height: '32px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 },
   pagination: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', flexWrap: 'wrap', gap: '10px' },
   pageBtn: { background: '#18181C', border: '1px solid #2A2A2F', color: '#FFF', padding: '6px 12px', borderRadius: '8px', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' },
   emptyState: { padding: '60px 20px', textAlign: 'center', background: '#18181C', borderRadius: '12px', border: '1px solid #2A2A2F', display: 'flex', flexDirection: 'column', alignItems: 'center' },
   overlay: { position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(6px)', zIndex: 1000, display: 'flex', justifyContent: 'flex-end', alignItems: 'center' },
   drawer: { width: '420px', maxWidth: '100%', height: '100%', background: '#18181C', borderLeft: '1px solid #2A2A2F', display: 'flex', flexDirection: 'column' },
-  modal: { width: '380px', background: '#18181C', border: '1px solid #2A2A2F', borderRadius: '14px', margin: 'auto' },
+  modal: { width: '380px', maxWidth: '92%', background: '#18181C', border: '1px solid #2A2A2F', borderRadius: '14px', margin: 'auto' },
   drawerHeader: { padding: '20px 24px', borderBottom: '1px solid #2A2A2F', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
   closeBtn: { background: 'transparent', border: 'none', color: '#A1A1AA', cursor: 'pointer' },
   drawerBody: { padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' },

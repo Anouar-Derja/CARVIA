@@ -109,46 +109,46 @@ const handleReserve = () => {
           </h1>
 
           {/* Specifications row */}
-          <div style={{
-            display: "flex",
-            gap: 30,
-            marginTop: 30,
-            fontSize: 14,
-            color: "#d5d5d5",
-            fontWeight: 600,
-            letterSpacing: '0.5px',
-            alignItems: 'center'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
-                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
-                <line x1="4" y1="22" x2="4" y2="15"></line>
-              </svg>
-              <span>Premium Fleet</span>
-            </div>
+         <div style={{
+  display: "grid",
+  gridTemplateColumns: "repeat(2, max-content)",
+  gap: "16px 36px",
+  marginTop: 30,
+  fontSize: 14,
+  color: "#d5d5d5",
+  fontWeight: 600,
+  letterSpacing: '0.5px'
+}}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+      <line x1="4" y1="22" x2="4" y2="15"></line>
+    </svg>
+    <span>Premium Fleet</span>
+  </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              <span>Automatic</span>
-            </div>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+    </svg>
+    <span>Automatic</span>
+  </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-              <span>Fully Insured</span>
-            </div>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+    </svg>
+    <span>Fully Insured</span>
+  </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>Morocco</span>
-            </div>
-          </div>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5a00" strokeWidth="2.5">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+      <circle cx="12" cy="10" r="3"></circle>
+    </svg>
+    <span>Morocco</span>
+  </div>
+</div>
 
           <div style={{ display: "flex", gap: 20, marginTop: 45 }}>
             {/* Navigates to VehiclesSearchSection component */}
