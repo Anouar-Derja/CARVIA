@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RentACar.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d6ed4532d4141354a0860308de69ba74aefd38c7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f5db86fe10f81a275cc45e058cb264e46f910392")]
 [assembly: System.Reflection.AssemblyProductAttribute("RentACar.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RentACar.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -113,11 +113,12 @@ export default function SearchBar({ onSearch }) {
     setReturnCalOpen(false);
   };
 
-  const renderLocationModal = (title, currentLoc, onSelect, onClose) => (
-    <div style={{
+ const renderLocationModal = (title, currentLoc, onSelect, onClose) => (
+  <div
+    style={{
       position: 'fixed',
       inset: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.75)',
+      backgroundColor: 'rgba(0, 0, 0, 0.78)',
       backdropFilter: 'blur(12px)',
       WebkitBackdropFilter: 'blur(12px)',
       zIndex: 9999,
@@ -125,122 +126,266 @@ export default function SearchBar({ onSearch }) {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '16px',
-      animation: 'fadeIn 0.2s ease-out'
-    }} onClick={onClose}>
-      
-      <div style={{
+      animation: 'fadeIn 0.2s ease-out',
+    }}
+    onClick={onClose}
+  >
+    <div
+      style={{
         backgroundColor: '#111215',
         border: '1px solid rgba(255, 255, 255, 0.12)',
-        borderRadius: '28px',
-        width: '95%',
-        maxWidth: '1200px',
-        padding: '20px 20px 24px 20px',
+        borderRadius: '24px',
+
+        // Better mobile width
+        width: '100%',
+        maxWidth: '430px',
+
+        // Prevent the modal from becoming too tall
+        maxHeight: 'min(78vh, 560px)',
+
+        padding: '18px 16px 16px',
         boxShadow: '0 30px 60px rgba(0,0,0,0.95)',
         boxSizing: 'border-box',
         overflow: 'hidden',
-        animation: 'fadeIn 0.25s ease-out'
-      }} onClick={(e) => e.stopPropagation()}>
-        
-        <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        animation: 'fadeIn 0.25s ease-out',
+      }}
+      onClick={(e) => e.stopPropagation()}
+    >
+
+      {/* Drag handle */}
+      <div
+        style={{
           width: '36px',
           height: '4px',
           backgroundColor: 'rgba(255, 255, 255, 0.2)',
           borderRadius: '2px',
-          margin: '0 auto 16px auto'
-        }} />
+          margin: '0 auto 14px',
+          flexShrink: 0,
+        }}
+      />
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
-          <div>
-            <span style={{ fontSize: '10px', color: '#ff5a00', fontWeight: '800', letterSpacing: '1.2px', textTransform: 'uppercase' }}>Carvia Locations</span>
-            <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff', margin: '2px 0 0' }}>{title}</h3>
-          </div>
-          <button onClick={onClose} style={{
+      {/* Header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: '14px',
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <span
+            style={{
+              fontSize: '9px',
+              color: '#ff5a00',
+              fontWeight: '800',
+              letterSpacing: '1.2px',
+              textTransform: 'uppercase',
+            }}
+          >
+            Carvia Locations
+          </span>
+
+          <h3
+            style={{
+              fontSize: '19px',
+              fontWeight: '800',
+              color: '#ffffff',
+              margin: '3px 0 0',
+              lineHeight: 1.2,
+            }}
+          >
+            {title}
+          </h3>
+        </div>
+
+        <button
+          onClick={onClose}
+          aria-label="Close location selector"
+          style={{
             backgroundColor: 'rgba(255, 255, 255, 0.06)',
-            border: 'none',
+            border: '1px solid rgba(255, 255, 255, 0.06)',
             borderRadius: '50%',
-            width: '34px',
-            height: '34px',
-            color: '#88888b',
+            width: '32px',
+            height: '32px',
+            minWidth: '32px',
+            color: '#aaa',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '14px'
-          }}>✕</button>
-        </div>
+            fontSize: '13px',
+            flexShrink: 0,
+          }}
+        >
+          ✕
+        </button>
+      </div>
 
-        <div style={{
+      {/* Locations */}
+      <div
+        style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '8px',
-          maxHeight: '60vh',
-          overflowY: 'auto',
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none'
-        }} className="hide-scrollbar">
-          {locations.map((loc) => {
-            const isSelected = currentLoc.code === loc.code;
-            const cityName = loc.name.split(' - ')[0];
-            const airportName = loc.name.split(' - ')[1] || '';
+          gap: '7px',
 
-            return (
+          // Scroll only the list
+          overflowY: 'auto',
+          minHeight: 0,
+
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+          paddingRight: '2px',
+        }}
+        className="hide-scrollbar"
+      >
+        {locations.map((loc) => {
+          const isSelected = currentLoc.code === loc.code;
+
+          const cityName = loc.name.split(' - ')[0];
+          const airportName = loc.name.split(' - ')[1] || '';
+
+          return (
+            <button
+              key={loc.code}
+              type="button"
+              onClick={() => {
+                onSelect(loc);
+                onClose();
+              }}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+
+                padding: '10px 12px',
+
+                borderRadius: '16px',
+
+                border: isSelected
+                  ? '1px solid #ff5a00'
+                  : '1px solid rgba(255, 255, 255, 0.06)',
+
+                backgroundColor: isSelected
+                  ? 'rgba(255, 90, 0, 0.10)'
+                  : 'rgba(255, 255, 255, 0.03)',
+
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+                textAlign: 'left',
+                boxSizing: 'border-box',
+                flexShrink: 0,
+              }}
+            >
+
+              {/* Airport code */}
               <div
-                key={loc.code}
-                onClick={() => { onSelect(loc); onClose(); }}
                 style={{
+                  backgroundColor: isSelected
+                    ? '#ff5a00'
+                    : 'rgba(255, 255, 255, 0.08)',
+
+                  color: isSelected
+                    ? '#ffffff'
+                    : '#ff5a00',
+
+                  fontWeight: '800',
+                  fontSize: '11px',
+
+                  borderRadius: '10px',
+
+                  width: '44px',
+                  minWidth: '44px',
+                  height: '36px',
+
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '14px',
-                  padding: '12px 20px',
-                  borderRadius: '50px',
-                  border: isSelected ? '1px solid #ff5a00' : '1px solid rgba(255, 255, 255, 0.06)',
-                  backgroundColor: isSelected ? 'rgba(255, 90, 0, 0.1)' : 'rgba(255, 255, 255, 0.03)',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
+                  justifyContent: 'center',
+
+                  flexShrink: 0,
                 }}
               >
-                <div style={{
-                  backgroundColor: isSelected ? '#ff5a00' : 'rgba(255, 255, 255, 0.08)',
-                  color: isSelected ? '#ffffff' : '#ff5a00',
-                  fontWeight: '800',
-                  fontSize: '12px',
-                  borderRadius: '50px',
-                  padding: '8px 0',
-                  width: '46px',
-                  textAlign: 'center',
-                  flexShrink: 0
-                }}>
-                  {loc.code}
-                </div>
-                
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#ffffff' }}>{cityName}</div>
-                  <div style={{ fontSize: '11px', color: '#71717a', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {airportName}
-                  </div>
+                {loc.code}
+              </div>
+
+              {/* Location text */}
+              <div
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: '700',
+                    color: '#ffffff',
+                    lineHeight: 1.25,
+                  }}
+                >
+                  {cityName}
                 </div>
 
-                {isSelected && (
-                  <div style={{
-                    width: '24px',
-                    height: '24px',
+                <div
+                  style={{
+                    fontSize: '10.5px',
+                    color: '#85858b',
+                    marginTop: '3px',
+
+                    // IMPORTANT:
+                    // allow long airport names to wrap
+                    whiteSpace: 'normal',
+                    overflow: 'visible',
+                    textOverflow: 'clip',
+
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {airportName}
+                </div>
+              </div>
+
+              {/* Selected check */}
+              {isSelected && (
+                <div
+                  style={{
+                    width: '22px',
+                    height: '22px',
+                    minWidth: '22px',
                     borderRadius: '50%',
                     backgroundColor: '#ff5a00',
+
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    flexShrink: 0
-                  }}>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="3.5"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+              )}
+
+            </button>
+          );
+        })}
       </div>
     </div>
-  );
+  </div>
+);
 
   const handlePrevMonth = (month, setMonth, year, setYear) => {
     const isCurrentMonth = month === currentDate.getMonth() && year === currentDate.getFullYear();
