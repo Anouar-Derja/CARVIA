@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RentACar.WebApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f5db86fe10f81a275cc45e058cb264e46f910392")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5e55b9a44e29b7080b6b0005434e70ed8ca06d7f")]
 [assembly: System.Reflection.AssemblyProductAttribute("RentACar.WebApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RentACar.WebApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

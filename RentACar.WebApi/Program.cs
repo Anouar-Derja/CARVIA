@@ -18,18 +18,20 @@ builder.Services.AddSignalR();
 // 1️ REGISTER CORS SERVICES FIRST (BEFORE BUILD)
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowReactApp", policy =>
+   
+        options.AddPolicy("AllowReactApp", policy =>
     {
-        policy.WithOrigins("http://localhost:5173","https://localhost:5173/CARVIA/") // Your exact Vite frontend URL
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-        
+        policy
+            .WithOrigins(
+                "http://localhost:5173",
+                "https://localhost:5173",
+                "https://anouarderja.com",
+                "http://anouarderja.com"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
-    options.AddPolicy("AllowGitHubPages",
-        policy => policy.WithOrigins("http://anouarderja.com", "https://anouarderja.com")
-                        .AllowAnyHeader()
-                        .AllowAnyMethod());
 });
 
 // Get the connection string from appsettings.json
@@ -144,11 +146,12 @@ var app = builder.Build();
 
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+app.MapOpenApi();
+
+app.MapScalarApiReference(options =>
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
-}
+    options.WithTitle("CARVIA API Documentation");
+});
 
 //  REMOVED HTTPS REDIRECTION TO PREVENT THE SSL SECURITY WALL FOR LOCAL DEV
 // app.UseHttpsRedirection(); 
@@ -156,9 +159,9 @@ if (app.Environment.IsDevelopment())
 // 2️ DOCK THE CORS MIDDLEWARE PIPELINE (CRITICAL ORDER)
 app.UseRouting();
 
-// 👇 MUST be placed right here: after routing, but BEFORE authentication!
+// MUST be placed right here: after routing, but BEFORE authentication!
 app.UseCors("AllowReactApp"); 
-app.UseCors("AllowGitHubPages");
+
 app.UseAuthentication();
 app.UseAuthorization();
 

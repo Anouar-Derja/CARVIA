@@ -1,0 +1,16 @@
+D:\PrRentalVehicle System\RentACar.Application\bin\Release\net10.0\RentACar.Application.deps.json
+D:\PrRentalVehicle System\RentACar.Application\bin\Release\net10.0\RentACar.Application.dll
+D:\PrRentalVehicle System\RentACar.Application\bin\Release\net10.0\RentACar.Application.pdb
+D:\PrRentalVehicle System\RentACar.Application\bin\Release\net10.0\RentACar.Domain.dll
+D:\PrRentalVehicle System\RentACar.Application\bin\Release\net10.0\RentACar.Domain.pdb
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.csproj.AssemblyReference.cache
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.AssemblyInfoInputs.cache
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.AssemblyInfo.cs
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.csproj.CoreCompileInputs.cache
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.sourcelink.json
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.451ACAC4.Up2Date
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.dll
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\refint\RentACar.Application.dll
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\RentACar.Application.pdb
+D:\PrRentalVehicle System\RentACar.Application\obj\Release\net10.0\ref\RentACar.Application.dll
