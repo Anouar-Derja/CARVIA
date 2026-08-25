@@ -19,6 +19,7 @@ public class CustomersController : ControllerBase
         _context = context;
     }
     [HttpPost]
+    [AllowAnonymous]
     public async Task<IActionResult> RegisterCustomer([FromBody]CreateCustomerDto dto)
     {
           // 1. Validate if email is already taken

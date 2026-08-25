@@ -270,7 +270,12 @@ export default function MyBookings({ onBrowseFleet }) {
         
         .booking-car-meta-details h3 { font-size: 20px; font-weight: 900; text-transform: uppercase; margin: 0 0 6px 0; letter-spacing: -0.5px; white-space: nowrap; }
         .booking-car-meta-details h3 span { color: #ff5a00; font-weight: 800; }
-        
+        @media (min-width: 901px) {
+  .booking-car-meta-details h3.long-car-name {
+    font-size: 18px;
+    letter-spacing: -0.4px;
+  }
+}
         .booking-car-specs-row { 
           display: flex; 
           align-items: center; 
@@ -443,6 +448,8 @@ export default function MyBookings({ onBrowseFleet }) {
             const carTransmission = formatTransmission(booking);
             const carFuel = booking.vehicle?.fuelType || booking.Vehicle?.FuelType || "Petrol";
             const rawLocation = booking.pickupLocation || booking.PickupLocation;
+            const carFullName = `${carMake} ${carModel}`;
+            const isLongCarName = carFullName.length > 18;
 
             let badgeContent = <>● Pending</>;
             if (statusStr === 'approved' || statusStr === 'confirmed') {
@@ -468,7 +475,9 @@ export default function MyBookings({ onBrowseFleet }) {
                     />
                   </div>
                   <div className="booking-car-meta-details">
-                    <h3>{carMake} <span>{carModel}</span></h3>
+                    <h3 className={isLongCarName ? 'long-car-name' : ''}>
+  {carMake} <span>{carModel}</span>
+</h3>
                     <div className="booking-car-specs-row">
                       <span className="booking-spec-chip"><CalendarIcon /> {carYear}</span>
                       <span className="booking-spec-chip"><TransmissionIcon /> {carTransmission}</span>

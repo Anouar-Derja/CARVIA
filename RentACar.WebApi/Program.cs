@@ -11,22 +11,22 @@ using RentACar.Infrastructure.Services;
 using RentACar.WebApi.Hubs;
 using RentACar.WebApi.Services;
 
-
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddSignalR();
 
-// 1️ REGISTER CORS SERVICES FIRST (BEFORE BUILD)
+// 1. REGISTER CORS SERVICES
 builder.Services.AddCors(options =>
 {
-   
-        options.AddPolicy("AllowReactApp", policy =>
+    options.AddPolicy("AllowReactApp", policy =>
     {
         policy
             .WithOrigins(
                 "http://localhost:5173",
                 "https://localhost:5173",
                 "https://anouarderja.com",
-                "http://anouarderja.com"
+                "http://anouarderja.com",
+                "https://anouar-derja.github.io" // ADDED GITHUB ORIGIN
             )
             .AllowAnyHeader()
             .AllowAnyMethod()
@@ -34,16 +34,15 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Get the connection string from appsettings.json
+// Database & JWT Configuration
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "DefaultFallbackSecretKeySecretKey!";
 
-// Register your DbContext
 builder.Services.AddDbContext<RentACarDbContext>(options =>
     options.UseSqlServer(connectionString, b => 
         b.MigrationsAssembly("RentACar.Infrastructure")));
 
-// Register Security & Authentication Services
+// Authentication & Authorization
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -67,7 +66,6 @@ builder.Services.AddAuthentication(options =>
             var accessToken = context.Request.Query["access_token"];
             var path = context.HttpContext.Request.Path;
 
-            // If the request is for our SignalR Hub hub route, pull token from query string
             if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/notifications"))
             {
                 context.Token = accessToken;
@@ -78,8 +76,7 @@ builder.Services.AddAuthentication(options =>
 });
 builder.Services.AddAuthorization();
 
-// Register Repositories
-
+// Repositories & Services
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -96,7 +93,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.WriteIndented = true; 
     });
 
-// Modern .NET 9/10 way to register API Documentation
+// OpenAPI configuration
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, context, cancellationToken) =>
@@ -140,33 +137,26 @@ builder.Services.AddOpenApi(options =>
         return Task.CompletedTask;
     });
 });
+
 builder.Services.AddHostedService(provider => provider.GetRequiredService<BookingStatusSyncService>());
 
 var app = builder.Build();
 
+// 2. MIDDLEWARE ORDERING FIX
+app.UseRouting();
+app.UseCors("AllowReactApp");
+app.UseAuthentication();
+app.UseAuthorization();
 
-// Configure the HTTP request pipeline.
+// OpenAPI & Scalar endpoints
 app.MapOpenApi();
-
 app.MapScalarApiReference(options =>
 {
     options.WithTitle("CARVIA API Documentation");
 });
 
-//  REMOVED HTTPS REDIRECTION TO PREVENT THE SSL SECURITY WALL FOR LOCAL DEV
-// app.UseHttpsRedirection(); 
-
-// 2️ DOCK THE CORS MIDDLEWARE PIPELINE (CRITICAL ORDER)
-app.UseRouting();
-
-// MUST be placed right here: after routing, but BEFORE authentication!
-app.UseCors("AllowReactApp"); 
-
-app.UseAuthentication();
-app.UseAuthorization();
-
+app.MapGet("/", () => Results.Redirect("/scalar/v1"));
 app.MapHub<NotificationHub>("/hubs/notifications");
-
 app.MapControllers();
 
 app.Run();
