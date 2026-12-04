@@ -1,4 +1,4 @@
-# CARVIA — Modern Car Rental Management System
+# CARVIA - Modern Car Rental Management System
 
 <p align="center">
   <strong>A Full-Stack Car Rental Platform Built with React, ASP.NET Core and SQL Server</strong>
